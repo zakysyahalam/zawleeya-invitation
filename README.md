@@ -66,12 +66,14 @@ The invitation page shows a QR code only after `/api/invitations/:token/moments-
 1. In the Vercel project, open Storage and create a **Public** Blob store so uploaded images can be displayed in the public gallery.
 2. Create/attach a read-write Blob token and add it to Vercel Environment Variables as `BLOB_READ_WRITE_TOKEN` (Production and Preview as needed). For local development, add it to `.env`.
 3. Redeploy after setting the variable. Do not expose it through any `VITE_` variable.
-4. Photos (JPG/PNG/WebP, maximum 8 MB each) are stored in Vercel Blob. Redis stores metadata and per-invitation upload counters; each invitation token is limited to 10 uploads. The public gallery is paginated by 40 records.
+4. Camera photos are uploaded directly from the browser to Vercel Blob using the `@vercel/blob/client` flow, so the image bytes do not pass through the Vercel Function request-body limit. JPEG files up to 30 MB are accepted without resizing or recompression. Redis stores metadata, completed-upload counts, and short-lived upload reservations; each invitation token is limited to 10 completed or in-progress uploads. The public gallery is paginated by 40 records.
 
 ### New API endpoints
 - `GET /api/invitations/:token/moments-access` — server-side invitation validation used for QR visibility.
 - `GET /api/moments/access?invite=...` — validates capture access and returns remaining quota.
-- `POST /api/moments/upload?invite=...` — authenticated-by-invitation photo upload (raw image body).
+- `POST /api/moments/upload-token` — validates the invitation and issues a scoped Vercel Blob client-upload token; Blob completion is recorded in Redis.
+- `GET /api/moments/upload-status?invite=...&uploadId=...` — checks completion status.
+- `POST /api/moments/upload-cancel` — releases a short-lived reservation when a browser upload fails.
 - `GET /api/moments?cursor=0&limit=40` — public paginated gallery; does not expose invitation tokens.
 - `GET /api/master/moments` — Master-session protected photo listing.
 - `DELETE /api/master/moments/:id` — Master-session protected deletion from Blob and Redis.

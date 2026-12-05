@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
 import { Redis } from '@upstash/redis';
 import { SignJWT, jwtVerify } from 'jose';
+import { handleUpload } from '@vercel/blob/client';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -287,8 +288,8 @@ app.post('/api/invitations/:token/rsvp', async (req, res, next) => {
 });
 
 
-// Guest photo moments: image bytes live in Vercel Blob; Redis stores metadata only.
-const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+// Guest photo moments: browser uploads directly to Vercel Blob; Redis stores metadata only.
+const MAX_PHOTO_BYTES = 30 * 1024 * 1024;
 const MAX_PHOTOS_PER_INVITATION = 10;
 const photoKey = (id: string) => `wedding:moment:${id}`;
 const blobToken = () => process.env.BLOB_READ_WRITE_TOKEN || '';
@@ -308,46 +309,99 @@ app.get('/api/moments/access', async (req, res, next) => {
     const token = String(req.query.invite || '').replace(/ /g, '+');
     const record = await validInvitation(token);
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ valid: !!record, guestName: record?.name || null, remaining: record ? Math.max(0, MAX_PHOTOS_PER_INVITATION - Number(await redis().get(`wedding:moment-count:${token}`) || 0)) : 0 });
+    let remaining = 0;
+    if (record) {
+      const db = redis();
+      const count = Number(await db.get(`wedding:moment-count:${token}`) || 0);
+      const active = await db.eval(`redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1]); return redis.call('ZCARD', KEYS[1])`, [`wedding:moment-reservations:${token}`], [String(Date.now())]);
+      remaining = Math.max(0, MAX_PHOTOS_PER_INVITATION - count - Number(active));
+    }
+    res.json({ valid: !!record, guestName: record?.name || null, remaining });
   } catch (e) { next(e); }
 });
-app.post('/api/moments/upload', express.raw({ type: 'image/jpeg', limit: '8mb' }), async (req, res, next) => {
-  let reserved = false; let reservationToken = ''; let uploadLockKey = '';
+
+// Vercel Blob's client upload protocol keeps large image bytes out of the 4.5 MB Function body limit.
+app.post('/api/moments/upload-token', async (req, res, next) => {
+  try {
+    if (!blobToken()) return res.status(503).json({ error: 'Penyimpanan foto belum dikonfigurasi. Hubungi Master.' });
+    const result = await handleUpload({
+      body: req.body,
+      request: req,
+      onBeforeGenerateToken: async (pathname, clientPayload) => {
+        let payload: { invite?: string; uploadId?: string } = {};
+        try { payload = JSON.parse(clientPayload || '{}'); } catch { throw new Error('Data upload tidak valid.'); }
+        const token = String(payload.invite || '').replace(/ /g, '+');
+        const uploadId = String(payload.uploadId || '');
+        const record = await validInvitation(token);
+        if (!record) throw new Error('Link undangan tidak valid.');
+        if (!/^[a-f0-9-]{20,64}$/i.test(uploadId)) throw new Error('Identitas upload tidak valid.');
+        if (pathname !== `moments/${uploadId}.jpg`) throw new Error('Lokasi penyimpanan foto tidak valid.');
+        const db = redis();
+        const lockKey = `wedding:moment-upload:${token}:${uploadId}`;
+        const lock = await db.set(lockKey, 'reserved', { nx: true, ex: 1800 });
+        if (!lock) throw new Error('Foto ini sedang diproses atau sudah pernah dikirim.');
+        const countKey = `wedding:moment-count:${token}`;
+        const reservationsKey = `wedding:moment-reservations:${token}`;
+        const reservedCount = await db.eval(`redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1]); local completed=tonumber(redis.call('GET', KEYS[2]) or '0'); local active=redis.call('ZCARD', KEYS[1]); if completed + active >= tonumber(ARGV[4]) then return -1 end; redis.call('ZADD', KEYS[1], ARGV[2], ARGV[3]); return completed + active + 1`, [reservationsKey, countKey], [String(Date.now()), String(Date.now() + 30 * 60 * 1000), uploadId, String(MAX_PHOTOS_PER_INVITATION)]);
+        if (Number(reservedCount) < 0) { await db.del(lockKey); throw new Error('You have reached the maximum of 10 photos for your invitation.'); }
+        const photoId = crypto.randomUUID();
+        await db.set(`wedding:moment-upload-status:${token}:${uploadId}`, 'reserved', { ex: 1800 });
+        return {
+          allowedContentTypes: ['image/jpeg'],
+          maximumSizeInBytes: MAX_PHOTO_BYTES,
+          addRandomSuffix: false,
+          tokenPayload: JSON.stringify({ token, uploadId, photoId, guestName: String(record.name || 'Guest') }),
+        };
+      },
+      onUploadCompleted: async ({ blob, tokenPayload }) => {
+        const payload = JSON.parse(tokenPayload || '{}') as { token: string; uploadId: string; photoId: string; guestName: string };
+        const record = await validInvitation(payload.token);
+        if (!record || !blob.url || !payload.photoId || blob.contentType !== 'image/jpeg' || !String(blob.pathname || '').startsWith('moments/')) throw new Error('Upload tidak dapat diverifikasi.');
+        const db = redis();
+        const lockKey = `wedding:moment-upload:${payload.token}:${payload.uploadId}`;
+        const lockState = await db.get<string>(lockKey);
+        if (lockState === 'complete') return; // Vercel may retry the completion webhook.
+        if (lockState !== 'reserved') throw new Error('Reservasi upload sudah tidak berlaku.');
+        const item = { photoId: payload.photoId, invitationToken: payload.token, guestName: String(record.name || payload.guestName || 'Guest'), imageUrl: blob.url, storageKey: blob.pathname, createdAt: new Date().toISOString() };
+        await db.set(photoKey(payload.photoId), item);
+        await db.zadd('wedding:moments', { score: Date.now(), member: payload.photoId });
+        await db.incr(`wedding:moment-count:${payload.token}`);
+        await db.zrem(`wedding:moment-reservations:${payload.token}`, payload.uploadId);
+        await db.set(lockKey, 'complete', { ex: 86400 });
+        await db.set(`wedding:moment-upload-status:${payload.token}:${payload.uploadId}`, 'complete', { ex: 3600 });
+      },
+    });
+    res.json(result);
+  } catch (e) { next(e); }
+});
+
+app.get('/api/moments/upload-status', async (req, res, next) => {
   try {
     const token = String(req.query.invite || '').replace(/ /g, '+');
-    const record = await validInvitation(token);
-    if (!record) return res.status(403).json({ error: 'Link undangan tidak valid.' });
-    if (!blobToken()) return res.status(503).json({ error: 'Penyimpanan foto belum dikonfigurasi. Hubungi Master.' });
-    const contentType = String(req.headers['content-type'] || '').split(';')[0].toLowerCase();
-    if (contentType !== 'image/jpeg' || !Buffer.isBuffer(req.body) || req.body.length < 1 || req.body.length > MAX_PHOTO_BYTES) return res.status(400).json({ error: 'Foto harus berasal dari kamera dan berformat JPEG, maksimal 8 MB.' });
-    const validBytes = req.body[0] === 0xff && req.body[1] === 0xd8 && req.body[2] === 0xff;
-    if (!validBytes) return res.status(400).json({ error: 'Data foto kamera tidak valid.' });
+    const uploadId = String(req.query.uploadId || '');
+    if (!await validInvitation(token) || !/^[a-f0-9-]{20,64}$/i.test(uploadId)) return res.status(403).json({ error: 'Link undangan tidak valid.' });
+    const status = await redis().get<string>(`wedding:moment-upload-status:${token}:${uploadId}`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ status: status || 'pending' });
+  } catch (e) { next(e); }
+});
+
+// Release a reserved slot if the browser upload fails before Blob completion.
+app.post('/api/moments/upload-cancel', async (req, res, next) => {
+  try {
+    const token = String(req.body?.invite || '').replace(/ /g, '+');
+    const uploadId = String(req.body?.uploadId || '');
+    if (!await validInvitation(token) || !/^[a-f0-9-]{20,64}$/i.test(uploadId)) return res.status(403).json({ error: 'Link undangan tidak valid.' });
     const db = redis();
-    const uploadId = String(req.headers['x-upload-id'] || '');
-    if (!/^[a-f0-9-]{20,64}$/i.test(uploadId)) return res.status(400).json({ error: 'Identitas upload tidak valid.' });
-    uploadLockKey = `wedding:moment-upload:${token}:${uploadId}`;
-    const lock = await db.set(uploadLockKey, 'processing', { nx: true, ex: 600 });
-    if (!lock) return res.status(409).json({ error: 'Foto ini sedang diproses atau sudah pernah dikirim.' });
-    const countKey = `wedding:moment-count:${token}`;
-    const count = await db.eval(`local n=redis.call('INCR', KEYS[1]); if n > tonumber(ARGV[1]) then redis.call('DECR', KEYS[1]); return -1 end; return n`, [countKey], [String(MAX_PHOTOS_PER_INVITATION)]);
-    if (Number(count) < 0) { await db.del(uploadLockKey); uploadLockKey = ''; return res.status(429).json({ error: 'You have reached the maximum of 10 photos for your invitation.' }); }
-    reserved = true; reservationToken = token;
-    const photoId = crypto.randomUUID();
-    const storageKey = `moments/${photoId}.jpg`;
-    const blobResponse = await fetch(`https://blob.vercel-storage.com/${storageKey}`, { method: 'PUT', headers: { authorization: `Bearer ${blobToken()}`, 'x-api-version': '7', 'x-content-type': contentType, 'x-add-random-suffix': '0', 'x-cache-control-max-age': '31536000' }, body: req.body as unknown as BodyInit });
-    const blob = await blobResponse.json() as { url?: string; pathname?: string; error?: { message?: string } };
-    if (!blobResponse.ok || !blob.url) throw new Error(blob.error?.message || 'Upload ke object storage gagal.');
-    const item = { photoId, invitationToken: token, guestName: String(record.name || 'Guest'), imageUrl: blob.url, storageKey: blob.pathname || storageKey, createdAt: new Date().toISOString() };
-    await db.set(photoKey(photoId), item);
-    await db.zadd('wedding:moments', { score: Date.now(), member: photoId });
-    reserved = false;
-    await db.set(uploadLockKey, 'complete', { ex: 86400 });
-    res.status(201).json({ ok: true, photo: { ...item, invitationToken: undefined }, remaining: MAX_PHOTOS_PER_INVITATION - Number(count) });
-  } catch (e) {
-    if (reserved && reservationToken) { try { await redis().decr(`wedding:moment-count:${reservationToken}`); } catch {} }
-    if (uploadLockKey) { try { await redis().del(uploadLockKey); } catch {} }
-    next(e);
-  }
+    const lockKey = `wedding:moment-upload:${token}:${uploadId}`;
+    const state = await db.get<string>(lockKey);
+    if (state === 'reserved') {
+      await db.zrem(`wedding:moment-reservations:${token}`, uploadId);
+      await db.del(lockKey);
+      await db.set(`wedding:moment-upload-status:${token}:${uploadId}`, 'cancelled', { ex: 600 });
+    }
+    res.json({ ok: true });
+  } catch (e) { next(e); }
 });
 app.get('/api/moments', async (req, res, next) => {
   try {

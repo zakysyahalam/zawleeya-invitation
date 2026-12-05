@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { upload } from '@vercel/blob/client';
 
 type Photo = { photoId: string; guestName: string; imageUrl: string; createdAt: string };
 const dateLabel = (value: string) => new Date(value).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
@@ -41,6 +42,7 @@ export const MomentsCapturePage: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useState('');
   const [uploadId, setUploadId] = useState('');
   const [busy, setBusy] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [message, setMessage] = useState('');
   const [refresh, setRefresh] = useState(0);
   useEffect(() => { fetch(`/api/moments/access?invite=${encodeURIComponent(token)}`, { cache: 'no-store' }).then(r => r.json()).then(setAccess).catch(() => setAccess({ valid: false })); }, [token, refresh]);
@@ -61,13 +63,42 @@ export const MomentsCapturePage: React.FC = () => {
     setUploadId(crypto.randomUUID());
   };
   const retake = () => { setPreview(null); setPreviewUrl(''); setUploadId(''); if (cameraInputRef.current) { cameraInputRef.current.value = ''; cameraInputRef.current.click(); } };
-  const save = async () => { if (!preview || busy) return; setBusy(true); setMessage(''); try { const r = await fetch(`/api/moments/upload?invite=${encodeURIComponent(token)}`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-upload-id': uploadId }, body: preview }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Upload gagal.'); setPreview(null); setPreviewUrl(''); setUploadId(''); setRefresh(n => n + 1); setMessage('Foto berhasil disimpan. Terima kasih telah berbagi momen!'); } catch (e) { setMessage(e instanceof Error ? e.message : 'Upload gagal.'); } finally { setBusy(false); } };
+  const save = async () => {
+    if (!preview || busy) return;
+    setBusy(true); setUploadProgress(0); setMessage('Mengunggah foto kualitas asli...');
+    let blobUploadFinished = false;
+    try {
+      await upload(`moments/${uploadId}.jpg`, preview, {
+        access: 'public',
+        handleUploadUrl: '/api/moments/upload-token',
+        contentType: 'image/jpeg',
+        clientPayload: JSON.stringify({ invite: token, uploadId }),
+        onUploadProgress: (event) => setUploadProgress(Math.round(event.percentage)),
+      });
+      blobUploadFinished = true;
+      // Blob calls the server completion callback; wait until Redis metadata is published.
+      let completed = false;
+      for (let attempt = 0; attempt < 60; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const statusResponse = await fetch(`/api/moments/upload-status?invite=${encodeURIComponent(token)}&uploadId=${encodeURIComponent(uploadId)}`, { cache: 'no-store' });
+        const status = await statusResponse.json();
+        if (status.status === 'complete') { completed = true; break; }
+        if (status.status === 'cancelled') throw new Error('Upload dibatalkan. Silakan coba lagi.');
+      }
+      if (!completed) throw new Error('Foto sudah dikirim, tetapi masih diproses. Silakan buka All Moments beberapa saat lagi.');
+      setPreview(null); setPreviewUrl(''); setUploadId(''); setRefresh(n => n + 1); setMessage('Foto berhasil disimpan. Terima kasih telah berbagi momen!');
+    } catch (e) {
+      if (!blobUploadFinished) try { await fetch('/api/moments/upload-cancel', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ invite: token, uploadId }) }); } catch {}
+      setMessage(e instanceof Error ? e.message : 'Upload gagal.');
+    } finally { setBusy(false); setUploadProgress(0); }
+  };
   if (!token || (access && !access.valid)) return <main className="grid min-h-screen place-items-center bg-[#f8f5ee] p-6 text-center"><div><h1 className="font-serif text-3xl">Photo Capture</h1><p className="mt-3 text-sm text-stone-600">Link undangan tidak valid. Silakan gunakan QR Code dari undangan Anda.</p><a className="mt-5 inline-block underline" href={galleryUrl}>View All Moments</a></div></main>;
   if (!access) return <main className="grid min-h-screen place-items-center bg-[#f8f5ee]">Memeriksa undangan...</main>;
-  return <main className="min-h-screen bg-[#f8f5ee] px-4 py-8 text-stone-900 sm:py-10"><div className="mx-auto max-w-xl rounded-3xl bg-white p-6 shadow-sm sm:p-9"><a href={galleryUrl} className="text-xs text-amber-800">← All Moments</a><p className="mt-6 text-xs uppercase tracking-widest text-amber-800">Capture Our Special Moments</p><h1 className="mt-2 font-serif text-3xl">Hello, {access.guestName}</h1><p className="mt-2 text-sm text-stone-600">{access.remaining} photo uploads remaining</p>
+  return <main className="min-h-[100svh] overflow-x-hidden bg-[#f8f5ee] px-3 py-4 text-stone-900 sm:px-5 sm:py-8"><div className="mx-auto w-full max-w-lg rounded-2xl bg-white p-4 shadow-sm sm:rounded-3xl sm:p-8"><a href={galleryUrl} className="text-xs text-amber-800">← All Moments</a><p className="mt-4 text-[10px] uppercase tracking-[.18em] text-amber-800 sm:mt-6 sm:text-xs">Capture Our Special Moments</p><h1 className="mt-1 font-serif text-2xl leading-tight sm:mt-2 sm:text-3xl">Hello, {access.guestName}</h1><p className="mt-1 text-xs text-stone-600 sm:mt-2 sm:text-sm">{access.remaining} photo uploads remaining</p>
     <input ref={cameraInputRef} type="file" accept="image/jpeg" capture="environment" onChange={onCameraFile} className="hidden" aria-label="Take a photo using your device camera" />
-    {previewUrl ? <div className="mt-6"><img src={previewUrl} alt="Captured photo preview" className="max-h-[48vh] w-full rounded-2xl bg-stone-100 object-contain"/><p className="mt-3 text-center text-xs text-stone-500">Periksa foto sebelum membagikannya</p></div> : <button type="button" onClick={openNativeCamera} disabled={(access.remaining || 0) <= 0} className="mt-6 flex min-h-28 w-full items-center justify-center gap-4 rounded-2xl bg-stone-900 px-5 py-6 text-white transition hover:bg-stone-800 disabled:opacity-40"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-4 border-white"><span className="h-10 w-10 rounded-full bg-white"/></span><span className="text-left"><span className="block text-sm font-medium tracking-wide">Open Device Camera</span><span className="mt-1 block text-xs text-white/60">Ambil foto menggunakan kamera perangkat</span></span></button>}
-    <div className="mt-5 flex flex-wrap gap-3">{preview ? <><button disabled={busy} onClick={retake} className="flex-1 rounded-xl border border-stone-300 p-3 text-sm transition hover:bg-stone-50">Retake</button><button disabled={busy} onClick={() => void save()} className="flex-1 rounded-xl bg-amber-700 p-3 text-sm font-semibold text-white transition hover:bg-amber-800 disabled:opacity-50">{busy ? 'Uploading...' : 'Upload Photo'}</button></> : <button disabled={(access.remaining || 0) <= 0} onClick={openNativeCamera} className="w-full rounded-xl bg-stone-900 p-3 text-sm font-medium text-white transition hover:bg-stone-700 disabled:opacity-40">Take a Photo</button>}</div>
+    {previewUrl ? <div className="mt-4 sm:mt-6"><img src={previewUrl} alt="Captured photo preview" className="max-h-[42svh] w-full rounded-xl bg-stone-100 object-contain sm:max-h-[52vh]"/><p className="mt-3 text-center text-xs text-stone-500">Periksa foto sebelum membagikannya</p></div> : <button type="button" onClick={openNativeCamera} disabled={(access.remaining || 0) <= 0} className="mt-4 flex min-h-20 w-full items-center justify-center gap-3 rounded-xl bg-stone-900 px-4 py-4 text-white transition hover:bg-stone-800 disabled:opacity-40 sm:mt-6 sm:min-h-24 sm:rounded-2xl"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[3px] border-white"><span className="h-7 w-7 rounded-full bg-white"/></span><span className="text-left"><span className="block text-sm font-medium tracking-wide">Open Device Camera</span><span className="mt-1 block text-xs text-white/60">Ambil foto menggunakan kamera perangkat</span></span></button>}
+    {busy && <div className="mt-3" role="status"><div className="mb-1 flex justify-between text-[11px] text-stone-500"><span>Mengunggah foto asli</span><span>{uploadProgress}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-amber-700 transition-all" style={{ width: `${uploadProgress}%` }}/></div></div>}
+    <div className="mt-4 flex flex-wrap gap-2 sm:mt-5 sm:gap-3">{preview && <><button disabled={busy} onClick={retake} className="min-h-11 flex-1 rounded-xl border border-stone-300 p-3 text-sm transition hover:bg-stone-50">Retake</button><button disabled={busy} onClick={() => void save()} className="min-h-11 flex-1 rounded-xl bg-amber-700 p-3 text-sm font-semibold text-white transition hover:bg-amber-800 disabled:opacity-50">{busy ? 'Uploading...' : 'Upload Photo'}</button></>}</div>
     {(access.remaining || 0) <= 0 && <p className="mt-4 text-sm text-amber-800">You have reached the maximum of 10 photos for your invitation.</p>}{message && <p role="status" className="mt-4 rounded-xl bg-stone-50 p-3 text-sm">{message}</p>}
     {message.startsWith('Foto berhasil disimpan') && <a href={galleryUrl} className="mt-4 inline-flex w-full justify-center rounded-xl bg-stone-900 p-3 text-sm font-semibold text-white">View All Moments</a>}</div></main>;
 };
