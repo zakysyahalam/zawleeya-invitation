@@ -142,7 +142,7 @@ async function allowedMenuChoices(db: Redis): Promise<string[]> {
     .map((photo: any) => typeof photo === 'string' ? '' : String(photo?.caption || '').trim())
     .filter(Boolean);
   // Keep validation in sync with the menu captions shown to guests in RSVPSection.
-  return [...new Set([...configuredMenus, NO_ORDER_MENU])];
+  return configuredMenus.length ? [...new Set([...configuredMenus, NO_ORDER_MENU])] : [];
 }
 
 const DEFAULT_PRESETS: any[] = [];
@@ -190,13 +190,13 @@ app.put('/api/master/invitations/:token', requireMaster, async (req, res, next) 
       if (attendance === 'hadir') {
         const choices = Array.isArray(req.body?.foodChoices) ? req.body.foodChoices.map((v: unknown) => String(v)) : (record.foodChoices || []);
         const allowed = await allowedMenuChoices(db);
-        if (choices.length !== quota || choices.some((v: string) => !allowed.includes(v))) return res.status(400).json({ error: `Untuk status hadir, pilih tepat ${quota} menu yang valid.` });
-        record.foodChoices = choices;
+        if (allowed.length && (choices.length !== quota || choices.some((v: string) => !allowed.includes(v)))) return res.status(400).json({ error: `Untuk status hadir, pilih tepat ${quota} menu yang valid.` });
+        record.foodChoices = allowed.length ? choices : [];
       } else {
         record.foodChoices = [];
       }
       record.respondedAt = attendance ? (record.respondedAt || new Date().toISOString()) : null;
-    } else if (record.attendance === 'hadir' && Array.isArray(record.foodChoices) && record.foodChoices.length !== quota) {
+    } else if (record.attendance === 'hadir' && (await allowedMenuChoices(db)).length > 0 && Array.isArray(record.foodChoices) && record.foodChoices.length !== quota) {
       return res.status(400).json({ error: 'Sesuaikan pilihan menu dengan kuota sebelum mengubah kuota undangan.' });
     }
     await db.set(key, record);
@@ -271,9 +271,9 @@ app.post('/api/invitations/:token/rsvp', async (req, res, next) => {
     const avatarId = String(req.body?.avatarId || '');
     const avatarOptions = await db.get<any[]>('wedding:guestbook-avatars') || DEFAULT_GUESTBOOK_AVATARS;
     if (!avatarOptions.some((avatar: any) => avatar.id === avatarId)) return res.status(400).json({ error: 'Silakan pilih avatar kucing terlebih dahulu.' });
-    const foodChoices = attendance === 'hadir' && Array.isArray(req.body?.foodChoices) ? req.body.foodChoices.map((v: unknown) => String(v)) : [];
     const allowed = await allowedMenuChoices(db);
-    if (attendance === 'hadir' && (foodChoices.length !== record.quota || foodChoices.some((v: string) => !allowed.includes(v)))) return res.status(400).json({ error: `Pilih tepat ${record.quota} menu sesuai jumlah orang yang diundang.` });
+    const foodChoices = attendance === 'hadir' && allowed.length && Array.isArray(req.body?.foodChoices) ? req.body.foodChoices.map((v: unknown) => String(v)) : [];
+    if (attendance === 'hadir' && allowed.length && (foodChoices.length !== record.quota || foodChoices.some((v: string) => !allowed.includes(v)))) return res.status(400).json({ error: `Pilih tepat ${record.quota} menu sesuai jumlah orang yang diundang.` });
     record.attendance = attendance;
     record.foodChoices = foodChoices;
     record.respondedAt = new Date().toISOString();
@@ -286,6 +286,100 @@ app.post('/api/invitations/:token/rsvp', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+
+// Guest photo moments: image bytes live in Vercel Blob; Redis stores metadata only.
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const MAX_PHOTOS_PER_INVITATION = 10;
+const photoKey = (id: string) => `wedding:moment:${id}`;
+const blobToken = () => process.env.BLOB_READ_WRITE_TOKEN || '';
+async function validInvitation(token: string) {
+  if (!token || token.length > 160 || !/^[a-f0-9]{10}-[A-Za-z0-9+_-]+$/i.test(token)) return null;
+  return await redis().get<any>(`wedding:invitation:${token}`);
+}
+app.get('/api/invitations/:token/moments-access', async (req, res, next) => {
+  try {
+    const record = await validInvitation(req.params.token);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ valid: !!record, captureUrl: record ? `/moments/capture?invite=${encodeURIComponent(req.params.token)}` : null });
+  } catch (e) { next(e); }
+});
+app.get('/api/moments/access', async (req, res, next) => {
+  try {
+    const token = String(req.query.invite || '');
+    const record = await validInvitation(token);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ valid: !!record, guestName: record?.name || null, remaining: record ? Math.max(0, MAX_PHOTOS_PER_INVITATION - Number(await redis().get(`wedding:moment-count:${token}`) || 0)) : 0 });
+  } catch (e) { next(e); }
+});
+app.post('/api/moments/upload', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '8mb' }), async (req, res, next) => {
+  let reserved = false; let reservationToken = ''; let uploadLockKey = '';
+  try {
+    const token = String(req.query.invite || '');
+    const record = await validInvitation(token);
+    if (!record) return res.status(403).json({ error: 'Link undangan tidak valid.' });
+    if (!blobToken()) return res.status(503).json({ error: 'Penyimpanan foto belum dikonfigurasi. Hubungi Master.' });
+    const contentType = String(req.headers['content-type'] || '').split(';')[0].toLowerCase();
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType) || !Buffer.isBuffer(req.body) || req.body.length < 1 || req.body.length > MAX_PHOTO_BYTES) return res.status(400).json({ error: 'Gunakan foto JPG, PNG, atau WebP maksimal 8 MB.' });
+    const validBytes = contentType === 'image/jpeg' ? req.body[0] === 0xff && req.body[1] === 0xd8 && req.body[2] === 0xff
+      : contentType === 'image/png' ? req.body.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      : req.body.toString('ascii', 0, 4) === 'RIFF' && req.body.toString('ascii', 8, 12) === 'WEBP';
+    if (!validBytes) return res.status(400).json({ error: 'Konten file bukan gambar dengan format yang valid.' });
+    const db = redis();
+    const uploadId = String(req.headers['x-upload-id'] || '');
+    if (!/^[a-f0-9-]{20,64}$/i.test(uploadId)) return res.status(400).json({ error: 'Identitas upload tidak valid.' });
+    uploadLockKey = `wedding:moment-upload:${token}:${uploadId}`;
+    const lock = await db.set(uploadLockKey, 'processing', { nx: true, ex: 600 });
+    if (!lock) return res.status(409).json({ error: 'Foto ini sedang diproses atau sudah pernah dikirim.' });
+    const countKey = `wedding:moment-count:${token}`;
+    const count = await db.eval<number>(`local n=redis.call('INCR', KEYS[1]); if n > tonumber(ARGV[1]) then redis.call('DECR', KEYS[1]); return -1 end; return n`, [countKey], [String(MAX_PHOTOS_PER_INVITATION)]);
+    if (Number(count) < 0) { await db.del(uploadLockKey); uploadLockKey = ''; return res.status(429).json({ error: 'You have reached the maximum of 10 photos for your invitation.' }); }
+    reserved = true; reservationToken = token;
+    const photoId = crypto.randomUUID();
+    const storageKey = `moments/${photoId}.${contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg'}`;
+    const blobResponse = await fetch(`https://blob.vercel-storage.com/${storageKey}`, { method: 'PUT', headers: { authorization: `Bearer ${blobToken()}`, 'x-api-version': '7', 'x-content-type': contentType, 'x-add-random-suffix': '0', 'x-cache-control-max-age': '31536000' }, body: req.body as unknown as BodyInit });
+    const blob = await blobResponse.json() as { url?: string; pathname?: string; error?: { message?: string } };
+    if (!blobResponse.ok || !blob.url) throw new Error(blob.error?.message || 'Upload ke object storage gagal.');
+    const item = { photoId, invitationToken: token, guestName: String(record.name || 'Guest'), imageUrl: blob.url, storageKey: blob.pathname || storageKey, createdAt: new Date().toISOString() };
+    await db.set(photoKey(photoId), item);
+    await db.zadd('wedding:moments', { score: Date.now(), member: photoId });
+    reserved = false;
+    await db.set(uploadLockKey, 'complete', { ex: 86400 });
+    res.status(201).json({ ok: true, photo: { ...item, invitationToken: undefined }, remaining: MAX_PHOTOS_PER_INVITATION - Number(count) });
+  } catch (e) {
+    if (reserved && reservationToken) { try { await redis().decr(`wedding:moment-count:${reservationToken}`); } catch {} }
+    if (uploadLockKey) { try { await redis().del(uploadLockKey); } catch {} }
+    next(e);
+  }
+});
+app.get('/api/moments', async (req, res, next) => {
+  try {
+    const db = redis(); const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 40));
+    const cursor = Math.max(0, Number(req.query.cursor) || 0);
+    const ids = await db.zrange<string[]>('wedding:moments', cursor, cursor + limit - 1, { rev: true });
+    const photos = await Promise.all(ids.map(id => db.get<any>(photoKey(id))));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ photos: photos.filter(Boolean).map(({ invitationToken, ...photo }) => photo), nextCursor: ids.length === limit ? cursor + limit : null });
+  } catch (e) { next(e); }
+});
+app.get('/api/master/moments', requireMaster, async (_req, res, next) => {
+  try {
+    const db = redis(); const ids = await db.zrange<string[]>('wedding:moments', 0, -1, { rev: true });
+    const photos = await Promise.all(ids.map(id => db.get<any>(photoKey(id))));
+    res.setHeader('Cache-Control', 'no-store'); res.json(photos.filter(Boolean));
+  } catch (e) { next(e); }
+});
+app.delete('/api/master/moments/:id', requireMaster, async (req, res, next) => {
+  try {
+    const db = redis(); const item = await db.get<any>(photoKey(req.params.id));
+    if (!item) return res.status(404).json({ error: 'Foto tidak ditemukan.' });
+    if (!blobToken()) return res.status(503).json({ error: 'BLOB_READ_WRITE_TOKEN belum dikonfigurasi.' });
+    const deleted = await fetch('https://blob.vercel-storage.com/delete', { method: 'POST', headers: { authorization: `Bearer ${blobToken()}`, 'content-type': 'application/json', 'x-api-version': '7' }, body: JSON.stringify({ urls: [item.imageUrl] }) });
+    if (!deleted.ok) throw new Error('Gagal menghapus foto dari object storage.');
+    await db.del(photoKey(req.params.id)); await db.zrem('wedding:moments', req.params.id);
+    await db.decr(`wedding:moment-count:${item.invitationToken}`);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
 app.get('/api/music-presets', async (_req, res, next) => {
   try {
     const db = redis();
