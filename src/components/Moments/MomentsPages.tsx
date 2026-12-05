@@ -53,32 +53,12 @@ export const MomentsCapturePage: React.FC = () => {
   const onCameraFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) { setMessage('Kamera tidak menghasilkan file foto yang valid. Silakan coba lagi.'); return; }
-    try {
-      // Native camera apps often return full-resolution 12–50 MP JPEGs. Always
-      // resize/re-encode (including JPEG input) before preview/upload so the
-      // browser request stays comfortably below Vercel's 4.5 MB body limit.
-      const sourceUrl = URL.createObjectURL(file);
-      let jpeg: Blob;
-      try {
-        const image = new Image(); image.src = sourceUrl;
-        await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Foto tidak dapat dibaca. Silakan ambil ulang.')); });
-        const maxDimension = 1600;
-        const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const context = canvas.getContext('2d');
-        if (!context) throw new Error('Foto tidak dapat diproses.');
-        context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const encode = (quality: number) => new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Foto gagal dikompres.')), 'image/jpeg', quality));
-        jpeg = await encode(0.78);
-        if (jpeg.size > 3 * 1024 * 1024) jpeg = await encode(0.68);
-      } finally { URL.revokeObjectURL(sourceUrl); }
-      if (jpeg.size > 3 * 1024 * 1024) { setMessage('Foto masih terlalu besar setelah dikompres. Silakan retake dengan kualitas kamera lebih rendah.'); return; }
-      setPreview(jpeg); setPreviewUrl(URL.createObjectURL(jpeg)); setUploadId(crypto.randomUUID());
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'Foto gagal diproses.'); }
+    if (file.type !== 'image/jpeg') { setMessage('Kamera harus menghasilkan foto JPEG. Silakan coba lagi.'); return; }
+    // Keep the original camera file: no resizing, recompression, or quality cap.
+    // The preview and gallery therefore use the device camera's original resolution.
+    setPreview(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setUploadId(crypto.randomUUID());
   };
   const retake = () => { setPreview(null); setPreviewUrl(''); setUploadId(''); if (cameraInputRef.current) { cameraInputRef.current.value = ''; cameraInputRef.current.click(); } };
   const save = async () => { if (!preview || busy) return; setBusy(true); setMessage(''); try { const r = await fetch(`/api/moments/upload?invite=${encodeURIComponent(token)}`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-upload-id': uploadId }, body: preview }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Upload gagal.'); setPreview(null); setPreviewUrl(''); setUploadId(''); setRefresh(n => n + 1); setMessage('Foto berhasil disimpan. Terima kasih telah berbagi momen!'); } catch (e) { setMessage(e instanceof Error ? e.message : 'Upload gagal.'); } finally { setBusy(false); } };
@@ -86,7 +66,7 @@ export const MomentsCapturePage: React.FC = () => {
   if (!access) return <main className="grid min-h-screen place-items-center bg-[#f8f5ee]">Memeriksa undangan...</main>;
   return <main className="min-h-screen bg-[#f8f5ee] px-4 py-8 text-stone-900 sm:py-10"><div className="mx-auto max-w-xl rounded-3xl bg-white p-6 shadow-sm sm:p-9"><a href={galleryUrl} className="text-xs text-amber-800">← All Moments</a><p className="mt-6 text-xs uppercase tracking-widest text-amber-800">Capture Our Special Moments</p><h1 className="mt-2 font-serif text-3xl">Hello, {access.guestName}</h1><p className="mt-2 text-sm text-stone-600">{access.remaining} photo uploads remaining</p>
     <input ref={cameraInputRef} type="file" accept="image/jpeg" capture="environment" onChange={onCameraFile} className="hidden" aria-label="Take a photo using your device camera" />
-    {previewUrl ? <div className="mt-6"><img src={previewUrl} alt="Captured photo preview" className="aspect-square max-h-[65vh] w-full rounded-2xl bg-stone-100 object-contain"/><p className="mt-3 text-center text-xs text-stone-500">Periksa foto sebelum membagikannya</p></div> : <button type="button" onClick={openNativeCamera} disabled={(access.remaining || 0) <= 0} className="mt-6 flex aspect-[9/12] w-full flex-col items-center justify-center gap-3 rounded-2xl bg-stone-900 text-white transition hover:bg-stone-800 disabled:opacity-40"><span className="grid h-20 w-20 place-items-center rounded-full border-[5px] border-white"><span className="h-16 w-16 rounded-full bg-white"/></span><span className="text-sm font-medium tracking-wide">Open Device Camera</span><span className="text-xs text-white/60">Camera capture only · No gallery upload</span></button>}
+    {previewUrl ? <div className="mt-6"><img src={previewUrl} alt="Captured photo preview" className="max-h-[48vh] w-full rounded-2xl bg-stone-100 object-contain"/><p className="mt-3 text-center text-xs text-stone-500">Periksa foto sebelum membagikannya</p></div> : <button type="button" onClick={openNativeCamera} disabled={(access.remaining || 0) <= 0} className="mt-6 flex min-h-28 w-full items-center justify-center gap-4 rounded-2xl bg-stone-900 px-5 py-6 text-white transition hover:bg-stone-800 disabled:opacity-40"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-4 border-white"><span className="h-10 w-10 rounded-full bg-white"/></span><span className="text-left"><span className="block text-sm font-medium tracking-wide">Open Device Camera</span><span className="mt-1 block text-xs text-white/60">Ambil foto menggunakan kamera perangkat</span></span></button>}
     <div className="mt-5 flex flex-wrap gap-3">{preview ? <><button disabled={busy} onClick={retake} className="flex-1 rounded-xl border border-stone-300 p-3 text-sm transition hover:bg-stone-50">Retake</button><button disabled={busy} onClick={() => void save()} className="flex-1 rounded-xl bg-amber-700 p-3 text-sm font-semibold text-white transition hover:bg-amber-800 disabled:opacity-50">{busy ? 'Uploading...' : 'Upload Photo'}</button></> : <button disabled={(access.remaining || 0) <= 0} onClick={openNativeCamera} className="w-full rounded-xl bg-stone-900 p-3 text-sm font-medium text-white transition hover:bg-stone-700 disabled:opacity-40">Take a Photo</button>}</div>
     {(access.remaining || 0) <= 0 && <p className="mt-4 text-sm text-amber-800">You have reached the maximum of 10 photos for your invitation.</p>}{message && <p role="status" className="mt-4 rounded-xl bg-stone-50 p-3 text-sm">{message}</p>}
     {message.startsWith('Foto berhasil disimpan') && <a href={galleryUrl} className="mt-4 inline-flex w-full justify-center rounded-xl bg-stone-900 p-3 text-sm font-semibold text-white">View All Moments</a>}</div></main>;
