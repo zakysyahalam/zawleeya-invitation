@@ -9,6 +9,12 @@ export interface PersonInfo {
   bio?: string;
 }
 
+export interface RundownItem {
+  id: string;
+  time: string;
+  activity: string;
+}
+
 export interface EventDetail {
   title: string;
   date: string; // YYYY-MM-DD
@@ -102,6 +108,7 @@ export interface WeddingData {
     akad: EventDetail;
     resepsi: EventDetail;
   };
+  rundown: RundownItem[];
   dressCode: {
     title: string;
     description: string;

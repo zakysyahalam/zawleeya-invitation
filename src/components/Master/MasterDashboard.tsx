@@ -1353,98 +1353,30 @@ export const MasterDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Resepsi */}
-                <div className="bg-stone-950 p-6 rounded-2xl border border-stone-800 space-y-4">
-                  <h3 className="font-serif text-base font-bold text-white border-b border-stone-800 pb-2">
-                    Jadwal Makan Bersama
-                  </h3>
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-[11px] text-stone-400 mb-1">Hari &amp; Tanggal</label>
-                      <input
-                        type="date"
-                        value={toDateInputValue(data.events.resepsi.date)}
-                        onChange={(e) =>
-                          updateData((prev) => ({
-                            ...prev,
-                            events: {
-                              ...prev.events,
-                              resepsi: { ...prev.events.resepsi, date: e.target.value ? formatDateForDisplay(e.target.value) : '' },
-                            },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs bg-stone-900 border border-stone-700 rounded-lg text-white"
-                      />
+                {/* Rundown + Dresscode */}
+                <div className="space-y-6">
+                  <section className="bg-stone-950 p-6 rounded-2xl border border-stone-800 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 pb-3">
+                      <div><h3 className="font-serif text-base font-bold text-white">Susunan Acara / Rundown Lamaran</h3><p className="mt-1 text-[11px] text-stone-400">Atur nama kegiatan dan rentang waktu. Perubahan akan ditampilkan di halaman utama undangan.</p></div>
+                      <button type="button" onClick={() => updateData(prev => ({ ...prev, rundown: [...(prev.rundown || []), { id: `r-${Date.now()}`, time: '', activity: '' }] }))} className="rounded-lg bg-amber-700 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-600">+ Tambah rundown</button>
                     </div>
-                    <div>
-                      <label className="block text-[11px] text-stone-400 mb-1">Waktu</label>
-                      <input
-                        type="text"
-                        value={data.events.resepsi.time}
-                        onChange={(e) =>
-                          updateData((prev) => ({
-                            ...prev,
-                            events: {
-                              ...prev.events,
-                              resepsi: { ...prev.events.resepsi, time: e.target.value },
-                            },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs bg-stone-900 border border-stone-700 rounded-lg text-white"
-                      />
+                    <div className="space-y-3">
+                      {(data.rundown || []).map((item, index) => <div key={item.id || index} className="grid grid-cols-1 sm:grid-cols-[minmax(130px,0.32fr)_1fr_auto] gap-2 items-end rounded-xl border border-stone-800 bg-stone-900/70 p-3">
+                        <label className="block text-[11px] text-stone-400">Range jam<input value={item.time} onChange={e => updateData(prev => ({ ...prev, rundown: (prev.rundown || []).map((row, i) => i === index ? { ...row, time: e.target.value } : row) }))} placeholder="13.00–13.10" className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2.5 text-xs text-white" /></label>
+                        <label className="block text-[11px] text-stone-400">Kegiatan<input value={item.activity} onChange={e => updateData(prev => ({ ...prev, rundown: (prev.rundown || []).map((row, i) => i === index ? { ...row, activity: e.target.value } : row) }))} placeholder="Contoh: Pembukaan acara" className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2.5 text-xs text-white" /></label>
+                        <button type="button" aria-label={`Hapus rundown ${index + 1}`} onClick={() => updateData(prev => ({ ...prev, rundown: (prev.rundown || []).filter((_, i) => i !== index) }))} className="rounded-lg border border-red-900/70 px-3 py-2.5 text-xs text-red-300 hover:bg-red-950/40">Hapus</button>
+                      </div>)}
+                      {!(data.rundown || []).length && <p className="rounded-lg border border-dashed border-stone-700 p-4 text-center text-xs text-stone-500">Belum ada rundown. Tekan Tambah rundown untuk mulai.</p>}
                     </div>
-                    <div>
-                      <label className="block text-[11px] text-stone-400 mb-1">Nama Tempat / Gedung</label>
-                      <input
-                        type="text"
-                        value={data.events.resepsi.venue}
-                        onChange={(e) =>
-                          updateData((prev) => ({
-                            ...prev,
-                            events: {
-                              ...prev.events,
-                              resepsi: { ...prev.events.resepsi, venue: e.target.value },
-                            },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs bg-stone-900 border border-stone-700 rounded-lg text-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] text-stone-400 mb-1">Alamat Lengkap</label>
-                      <textarea
-                        rows={2}
-                        value={data.events.resepsi.address}
-                        onChange={(e) =>
-                          updateData((prev) => ({
-                            ...prev,
-                            events: {
-                              ...prev.events,
-                              resepsi: { ...prev.events.resepsi, address: e.target.value },
-                            },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs bg-stone-900 border border-stone-700 rounded-lg text-white resize-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] text-stone-400 mb-1">Link Google Maps</label>
-                      <input
-                        type="url"
-                        value={data.events.resepsi.mapsUrl}
-                        onChange={(e) =>
-                          updateData((prev) => ({
-                            ...prev,
-                            events: {
-                              ...prev.events,
-                              resepsi: { ...prev.events.resepsi, mapsUrl: e.target.value },
-                            },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs bg-stone-900 border border-stone-700 rounded-lg text-white"
-                      />
-                    </div>
-                  </div>
+                  </section>
+
+                  <section className="bg-stone-950 p-6 rounded-2xl border border-stone-800 space-y-4">
+                    <div className="border-b border-stone-800 pb-3"><h3 className="font-serif text-base font-bold text-white">Dresscode</h3><p className="mt-1 text-[11px] text-stone-400">Tulis arahan pakaian dan pilih warna tema bila diperlukan. Swatch warna hanya tampil di undangan jika dipilih.</p></div>
+                    <label className="block text-[11px] text-stone-400">Text dresscode<input value={data.dressCode?.description || ''} onChange={e => updateData(prev => ({ ...prev, dressCode: { ...prev.dressCode, title: 'Dresscode', description: e.target.value } }))} placeholder="Contoh: Batik / Bebas Formal" className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2.5 text-xs text-white" /></label>
+                    <div className="space-y-2"><p className="text-[11px] text-stone-400">Pilihan warna tema (opsional)</p><div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {[{name:'Chocolate',hex:'#6B4226'},{name:'Pink',hex:'#E8A0B5'},{name:'Sage',hex:'#A3B18A'},{name:'Olive',hex:'#606C38'},{name:'Terracotta',hex:'#C26A4A'},{name:'Gold',hex:'#C6A15B'},{name:'Navy',hex:'#263B5A'},{name:'Black',hex:'#222222'},{name:'Ivory',hex:'#F3EBDD'},{name:'Blue',hex:'#7CA6C9'}].map(color => { const selected = (data.dressCode?.colors || []).some(item => item.hex.toLowerCase() === color.hex.toLowerCase()); return <button key={color.hex} type="button" aria-pressed={selected} onClick={() => updateData(prev => { const colors = prev.dressCode?.colors || []; const exists = colors.some(item => item.hex.toLowerCase() === color.hex.toLowerCase()); return { ...prev, dressCode: { ...prev.dressCode, title: 'Dresscode', colors: exists ? colors.filter(item => item.hex.toLowerCase() !== color.hex.toLowerCase()) : [...colors, color] } }; })} className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs ${selected ? 'border-amber-500 bg-amber-950/40 text-amber-200' : 'border-stone-700 bg-stone-900 text-stone-300'}`}><span className="h-5 w-5 shrink-0 rounded-full border border-white/20" style={{ backgroundColor: color.hex }} /><span className="flex-1">{color.name}</span><span className="text-[10px]">{selected ? '✓' : '+'}</span></button>; })}
+                    </div><p className="text-[10px] text-stone-500">{(data.dressCode?.colors || []).length ? `${data.dressCode.colors.length} warna dipilih` : 'Belum ada warna dipilih — bagian warna tidak akan ditampilkan pada main page.'}</p></div>
+                  </section>
                 </div>
               </div>
             </div>

@@ -92,13 +92,21 @@ export const INITIAL_WEDDING_DATA: WeddingData = {
       note: 'Silakan memilih menu konsumsi melalui formulir konfirmasi kehadiran.',
     },
   },
+  rundown: [
+    { id: 'r1', time: '12.30–13.00', activity: 'Kedatangan keluarga dan penyerahan hantaran' },
+    { id: 'r2', time: '13.00–13.10', activity: 'Pembukaan oleh pihak perempuan (Wa Abah)' },
+    { id: 'r3', time: '13.10–13.20', activity: 'Penyampaian maksud kedatangan (Papa Zaky / Zaky)' },
+    { id: 'r4', time: '13.20–13.30', activity: 'Jawaban lamaran (Papa Aulia)' },
+    { id: 'r5', time: '13.30–13.40', activity: 'Pemasangan cincin Aulia & Zaky (Mama Zaky & Aulia)' },
+    { id: 'r6', time: '13.40–13.50', activity: 'Pembacaan doa (Wa Abah)' },
+    { id: 'r7', time: '13.50–14.30', activity: 'Makan bersama' },
+    { id: 'r8', time: '14.30–14.45', activity: 'Dokumentasi' },
+    { id: 'r9', time: '14.45–14.50', activity: 'Penutup' },
+  ],
   dressCode: {
     title: 'Dresscode',
-    description: 'Batik / Choco-Pink Outfit',
-    colors: [
-      { name: 'Chocolate', hex: '#6B4226' },
-      { name: 'Pink', hex: '#E8A0B5' },
-    ],
+    description: 'Batik / Bebas Formal',
+    colors: [],
   },
   music: {
     source: 'preset',

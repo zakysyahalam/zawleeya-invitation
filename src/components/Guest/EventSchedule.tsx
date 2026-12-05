@@ -47,22 +47,13 @@ export const EventSchedule: React.FC = () => {
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.14 }} transition={{ duration: 1.125, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
           <div className="text-center"><p className="text-xs uppercase tracking-[0.2em] text-amber-800 font-semibold">Susunan Acara</p><h3 className="font-serif text-2xl font-bold text-stone-900 mt-1">Rundown Lamaran</h3></div>
           <div className="max-w-3xl mx-auto divide-y divide-stone-100">
-            {[
-              ['12.30–13.00', 'Kedatangan keluarga dan penyerahan hantaran'],
-              ['13.00–13.10', 'Pembukaan oleh pihak perempuan (Wa Abah)'],
-              ['13.10–13.20', 'Penyampaian maksud kedatangan (Papa Zaky / Zaky)'],
-              ['13.20–13.30', 'Jawaban lamaran (Papa Aulia)'],
-              ['13.30–13.40', 'Pemasangan cincin Aulia & Zaky (Mama Zaky & Aulia)'],
-              ['13.40–13.50', 'Pembacaan doa (Wa Abah)'],
-              ['13.50–14.30', 'Makan bersama'],
-              ['14.30–14.45', 'Dokumentasi'],
-              ['14.45–14.50', 'Penutup'],
-            ].map(([time, activity]) => <div key={time} className="flex gap-4 py-3 text-sm"><span className="w-28 shrink-0 font-semibold text-amber-800 tabular-nums">{time}</span><span className="text-stone-700">{activity}</span></div>)}
+            {(data.rundown || []).filter(item => item.time?.trim() || item.activity?.trim()).map((item, index) => <div key={item.id || index} className="flex flex-col sm:flex-row gap-1 sm:gap-4 py-3 text-sm"><span className="sm:w-32 shrink-0 font-semibold text-amber-800 tabular-nums">{item.time}</span><span className="text-stone-700">{item.activity}</span></div>)}
+            {!(data.rundown || []).length && <p className="py-3 text-center text-sm text-stone-500">Susunan acara akan segera diperbarui.</p>}
           </div>
         </motion.div>
 
         {/* Dress Code Section */}
-        {data.dressCode && (
+        {(data.dressCode?.description?.trim() || data.dressCode?.colors?.length) && (
           <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.15 }} transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }} className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4 text-left">
               <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 shrink-0">
@@ -79,7 +70,7 @@ export const EventSchedule: React.FC = () => {
             </div>
 
             {/* Color Swatches */}
-            <div className="flex items-center gap-3">
+            {!!data.dressCode.colors?.length && <div className="flex items-center gap-3 flex-wrap justify-center">
               {data.dressCode.colors.map((color, idx) => (
                 <div key={idx} className="flex flex-col items-center gap-1">
                   <div
@@ -92,7 +83,7 @@ export const EventSchedule: React.FC = () => {
                   </span>
                 </div>
               ))}
-            </div>
+            </div>}
           </motion.div>
         )}
 
