@@ -55,20 +55,28 @@ export const MomentsCapturePage: React.FC = () => {
     if (!file) return;
     if (!file.type.startsWith('image/')) { setMessage('Kamera tidak menghasilkan file foto yang valid. Silakan coba lagi.'); return; }
     try {
-      let jpeg: Blob = file;
-      if (file.type !== 'image/jpeg') {
-        const sourceUrl = URL.createObjectURL(file);
-        try {
-          const image = new Image(); image.src = sourceUrl;
-          await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Foto tidak dapat dibaca.')); });
-          const scale = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
-          const canvas = document.createElement('canvas'); canvas.width = Math.round(image.naturalWidth * scale); canvas.height = Math.round(image.naturalHeight * scale);
-          const context = canvas.getContext('2d'); if (!context) throw new Error('Foto tidak dapat diproses.');
-          context.drawImage(image, 0, 0, canvas.width, canvas.height);
-          jpeg = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Foto gagal diproses.')), 'image/jpeg', 0.84));
-        } finally { URL.revokeObjectURL(sourceUrl); }
-      }
-      if (jpeg.size > 4 * 1024 * 1024) { setMessage('Ukuran foto terlalu besar. Coba ambil ulang dengan resolusi kamera lebih rendah.'); return; }
+      // Native camera apps often return full-resolution 12–50 MP JPEGs. Always
+      // resize/re-encode (including JPEG input) before preview/upload so the
+      // browser request stays comfortably below Vercel's 4.5 MB body limit.
+      const sourceUrl = URL.createObjectURL(file);
+      let jpeg: Blob;
+      try {
+        const image = new Image(); image.src = sourceUrl;
+        await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Foto tidak dapat dibaca. Silakan ambil ulang.')); });
+        const maxDimension = 1600;
+        const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Foto tidak dapat diproses.');
+        context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const encode = (quality: number) => new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Foto gagal dikompres.')), 'image/jpeg', quality));
+        jpeg = await encode(0.78);
+        if (jpeg.size > 3 * 1024 * 1024) jpeg = await encode(0.68);
+      } finally { URL.revokeObjectURL(sourceUrl); }
+      if (jpeg.size > 3 * 1024 * 1024) { setMessage('Foto masih terlalu besar setelah dikompres. Silakan retake dengan kualitas kamera lebih rendah.'); return; }
       setPreview(jpeg); setPreviewUrl(URL.createObjectURL(jpeg)); setUploadId(crypto.randomUUID());
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Foto gagal diproses.'); }
   };
