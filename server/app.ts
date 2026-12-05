@@ -321,8 +321,10 @@ app.get('/api/invitations/:token/moments-access', async (req, res, next) => {
   try {
     const record = await validInvitation(req.params.token);
     res.setHeader('Cache-Control', 'no-store');
-    const enabled = !!record && record.attendance === 'hadir' && await momentsWindowOpen(redis());
-    res.json({ valid: !!record, eligible: !!record && record.attendance === 'hadir', enabled, captureUrl: enabled ? `/moments/capture?invite=${encodeURIComponent(req.params.token)}` : null });
+    const config = await redis().get<any>(momentsConfigKey) || { startAt: '', endAt: '' };
+    const eligible = !!record && record.attendance === 'hadir';
+    const enabled = eligible && await momentsWindowOpen(redis());
+    res.json({ valid: !!record, eligible, enabled, startAt: config.startAt || null, endAt: config.endAt || null, captureUrl: eligible ? `/moments/capture?invite=${encodeURIComponent(req.params.token)}` : null });
   } catch (e) { next(e); }
 });
 app.get('/api/moments/access', async (req, res, next) => {
@@ -332,14 +334,15 @@ app.get('/api/moments/access', async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     let remaining = 0;
     const eligible = !!record && record.attendance === 'hadir';
+    const config = await redis().get<any>(momentsConfigKey) || { startAt: '', endAt: '' };
     const enabled = eligible && await momentsWindowOpen(redis());
-    if (record && enabled) {
+    if (record && eligible) {
       const db = redis();
       const count = Number(await db.get(`wedding:moment-count:${token}`) || 0);
       const active = await db.eval(`redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1]); return redis.call('ZCARD', KEYS[1])`, [`wedding:moment-reservations:${token}`], [String(Date.now())]);
       remaining = Math.max(0, MAX_PHOTOS_PER_INVITATION - count - Number(active));
     }
-    res.json({ valid: !!record, eligible, enabled, guestName: record?.name || null, remaining });
+    res.json({ valid: !!record, eligible, enabled, startAt: config.startAt || null, endAt: config.endAt || null, guestName: record?.name || null, remaining });
   } catch (e) { next(e); }
 });
 
