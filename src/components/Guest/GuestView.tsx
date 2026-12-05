@@ -8,7 +8,6 @@ import { GallerySection } from './GallerySection';
 import { LoveStorySection } from './LoveStorySection';
 import { DigitalGiftSection } from './DigitalGiftSection';
 import { RSVPSection } from './RSVPSection';
-import { MomentsSection } from '../Moments/MomentsSection';
 import { FooterSection } from './FooterSection';
 import { FloatingMusicPlayer } from '../Audio/FloatingMusicPlayer';
 import { Check, Save, X } from 'lucide-react';
@@ -127,7 +126,7 @@ export const GuestView: React.FC<{ canEdit?: boolean }> = ({ canEdit = false }) 
       </div>}
       <div ref={rootRef} onInput={(event) => { if (editingPath) setDraft((event.target as HTMLElement).textContent || ''); }} onDoubleClick={handleDoubleClick} className={canEdit ? '[&_h1]:cursor-text [&_h2]:cursor-text [&_h3]:cursor-text [&_p]:cursor-text [&_span]:cursor-text [&_div[contenteditable=true]]:rounded-sm [&_div[contenteditable=true]]:outline [&_div[contenteditable=true]]:outline-2 [&_div[contenteditable=true]]:outline-amber-500' : ''}>
         {!isCoverOpen && <CoverEnvelope />}
-        <main className="transition-opacity duration-700"><HeroSection /><CoupleSection /><GallerySection /><EventSchedule /><RSVPSection /><MomentsSection /><FooterSection /></main>
+        <main className="transition-opacity duration-700"><HeroSection /><CoupleSection /><GallerySection /><EventSchedule /><RSVPSection /><FooterSection /></main>
         <FloatingMusicPlayer />
       </div>
     </div>

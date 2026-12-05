@@ -74,22 +74,7 @@ export const MasterDashboard: React.FC = () => {
     savePublishedData,
   } = useWedding();
 
-  const [activeTab, setActiveTab] = useState<'music' | 'photos' | 'details' | 'rsvps' | 'share' | 'whitelist' | 'moments'>('share');
-  const [momentPhotos, setMomentPhotos] = useState<any[]>([]);
-  const [momentsBusy, setMomentsBusy] = useState(false);
-  const [momentsMessage, setMomentsMessage] = useState('');
-  const loadMomentPhotos = async () => {
-    setMomentsBusy(true); setMomentsMessage('');
-    try { const r = await fetch('/api/master/moments', { cache: 'no-store' }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Gagal memuat foto.'); setMomentPhotos(Array.isArray(v) ? v : []); }
-    catch (e) { setMomentsMessage(e instanceof Error ? e.message : 'Gagal memuat foto.'); } finally { setMomentsBusy(false); }
-  };
-  const deleteMomentPhoto = async (id: string) => {
-    if (!confirm('Hapus foto ini secara permanen?')) return;
-    try { const r = await fetch(`/api/master/moments/${encodeURIComponent(id)}`, { method: 'DELETE' }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Gagal menghapus foto.'); setMomentPhotos(old => old.filter(p => p.photoId !== id)); setMomentsMessage('Foto berhasil dihapus.'); }
-    catch (e) { setMomentsMessage(e instanceof Error ? e.message : 'Gagal menghapus foto.'); }
-  };
-  useEffect(() => { if (activeTab === 'moments') void loadMomentPhotos(); }, [activeTab]);
-
+  const [activeTab, setActiveTab] = useState<'music' | 'photos' | 'details' | 'rsvps' | 'share' | 'whitelist'>('share');
   const [whitelistEmails, setWhitelistEmails] = useState<string[]>([]);
   const [whitelistInput, setWhitelistInput] = useState('');
   const [whitelistBusy, setWhitelistBusy] = useState(false);
@@ -443,10 +428,6 @@ export const MasterDashboard: React.FC = () => {
 
 
 
-          <button onClick={() => setActiveTab('moments')} className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${activeTab === 'moments' ? 'bg-amber-600/20 text-amber-300 border border-amber-500/40' : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'}`}>
-            <ImageIcon className="w-4 h-4" /><span>Capture Moments</span>
-          </button>
-
           <button
             onClick={() => setActiveTab('rsvps')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
@@ -484,15 +465,6 @@ export const MasterDashboard: React.FC = () => {
 
         {/* Tab Content */}
         <div className="py-6">
-          {activeTab === 'moments' && (
-            <div className="space-y-5">
-              <div className="flex items-center justify-between gap-3"><div><h3 className="font-serif text-xl text-white">Capture Our Special Moments</h3><p className="mt-1 text-xs text-stone-400">Foto yang diunggah guest melalui halaman Photo Capture.</p></div><button onClick={() => void loadMomentPhotos()} className="rounded-lg bg-stone-800 px-3 py-2 text-xs text-white">Refresh</button></div>
-              {momentsMessage && <p className="rounded-lg bg-stone-800 p-3 text-xs text-amber-200">{momentsMessage}</p>}
-              {momentsBusy ? <p className="text-sm text-stone-400">Memuat foto...</p> : momentPhotos.length === 0 ? <p className="rounded-xl border border-dashed border-stone-700 p-10 text-center text-sm text-stone-400">Belum ada foto yang diunggah.</p> :
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{momentPhotos.map(photo => <article key={photo.photoId} className="overflow-hidden rounded-xl border border-stone-800 bg-stone-950"><img src={photo.imageUrl} alt={photo.guestName} className="aspect-square w-full object-cover"/><div className="space-y-2 p-3"><p className="truncate text-xs font-semibold text-white">{photo.guestName}</p><p className="text-[10px] text-stone-400">{new Date(photo.createdAt).toLocaleString('id-ID')}</p><button onClick={() => void deleteMomentPhoto(photo.photoId)} className="w-full rounded-lg bg-red-950 px-3 py-2 text-xs text-red-200 hover:bg-red-900">Hapus Foto</button></div></article>)}</div>}
-            </div>
-          )}
-
           {/* TAB 1: MUSIC & AUDIO */}
           {activeTab === 'music' && (
             <div className="space-y-8 animate-in fade-in duration-200">

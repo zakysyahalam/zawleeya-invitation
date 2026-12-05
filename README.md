@@ -8,7 +8,7 @@ React + Vite wedding invitation with a server-validated Google OAuth Master area
 - Upstash Redis REST database
 
 ## Local setup
-1. Install dependencies: `npm install` (the project uses `package.json`; the old Bun lockfile was removed so new dependencies resolve consistently).
+1. Install dependencies: `npm install`
 2. Copy `.env.example` to `.env` and fill the values below.
 3. Set Google OAuth Authorized redirect URI to `http://localhost:3000/api/auth/callback`.
 4. Run `npm run dev` (Vite frontend on port 3000, API on port 3001).
@@ -21,7 +21,6 @@ React + Vite wedding invitation with a server-validated Google OAuth Master area
 - `MASTER_EMAILS`: optional comma-separated initial whitelist; copied to Redis only if the Redis whitelist is empty. Use a placeholder locally and replace it with the intended Master email before production.
 - `APP_URL`: application origin without trailing slash.
 - `API_PORT`: optional local API port (default 3001).
-- `BLOB_READ_WRITE_TOKEN`: Vercel Blob read-write token. Required for guest photo uploads and Master photo deletion; keep server-side only.
 
 ## Whitelist management
 The first successful server initialization seeds `wedding:master-whitelist` in Redis from `MASTER_EMAILS` only when that set is empty. After logging in, the Master can use the authenticated endpoints `/api/master/whitelist` (GET), `/api/master/whitelist` (POST `{ "email": "person@example.com" }`) and `/api/master/whitelist/:email` (DELETE). The currently logged-in Master cannot remove their own email. Do not expose Redis tokens or session secrets in client-side variables.
@@ -56,25 +55,3 @@ Endpoint undangan menggunakan Redis yang sama dengan konfigurasi aplikasi:
 ## Scroll reveal animations
 
 Guest-facing sections now use Motion's viewport-based reveal transitions. Text blocks, profile cards, gallery images, event details, RSVP content, and the closing section fade in with a subtle upward movement as visitors scroll. Animations run once per element, use staggered delays for image grids, and retain the existing hover/lightbox interactions and responsive layouts.
-
-
-## Capture Our Special Moments
-
-The invitation page shows a QR code only after `/api/invitations/:token/moments-access` validates the invitation token in Redis. Visitors without a valid token see only the public All Moments link. Photo capture is available at `/moments/capture?invite=...`; the public gallery is `/moments`.
-
-### Object storage setup
-1. In the Vercel project, open Storage and create a **Public** Blob store so uploaded images can be displayed in the public gallery.
-2. Create/attach a read-write Blob token and add it to Vercel Environment Variables as `BLOB_READ_WRITE_TOKEN` (Production and Preview as needed). For local development, add it to `.env`.
-3. Redeploy after setting the variable. Do not expose it through any `VITE_` variable.
-4. Photos (JPG/PNG/WebP, maximum 8 MB each) are stored in Vercel Blob. Redis stores metadata and per-invitation upload counters; each invitation token is limited to 10 uploads. The public gallery is paginated by 40 records.
-
-### New API endpoints
-- `GET /api/invitations/:token/moments-access` — server-side invitation validation used for QR visibility.
-- `GET /api/moments/access?invite=...` — validates capture access and returns remaining quota.
-- `POST /api/moments/upload?invite=...` — authenticated-by-invitation photo upload (raw image body).
-- `GET /api/moments?cursor=0&limit=40` — public paginated gallery; does not expose invitation tokens.
-- `GET /api/master/moments` — Master-session protected photo listing.
-- `DELETE /api/master/moments/:id` — Master-session protected deletion from Blob and Redis.
-
-### Deployment
-Add `BLOB_READ_WRITE_TOKEN` to Vercel Project Settings > Environment Variables, confirm `APP_URL` is the production origin, then redeploy. Camera access requires HTTPS (Vercel production URLs provide this). After deploy, test a valid invitation QR, invalid token, 10th/11th upload, public gallery, and Master deletion.
