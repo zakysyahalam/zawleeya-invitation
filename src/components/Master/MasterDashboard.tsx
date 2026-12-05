@@ -1257,6 +1257,19 @@ export const MasterDashboard: React.FC = () => {
                 </div>
               </div>
 
+              <section className="bg-stone-950 p-6 rounded-2xl border border-stone-800 space-y-4">
+                <div className="border-b border-stone-800 pb-3">
+                  <h3 className="font-serif text-base font-bold text-white">Teks Utama Undangan</h3>
+                  <p className="mt-1 text-[11px] text-stone-400">Kutipan dan sumber kutipan yang tampil pada halaman utama diatur dari sini.</p>
+                </div>
+                <label className="block text-[11px] text-stone-400">Kutipan / Pengantar
+                  <textarea value={data.quote || ''} onChange={e => updateData({ quote: e.target.value })} rows={3} placeholder="Tulis kutipan atau pengantar undangan..." className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2.5 text-xs text-white" />
+                </label>
+                <label className="block text-[11px] text-stone-400">Sumber kutipan / Nama acara
+                  <input value={data.quoteSource || ''} onChange={e => updateData({ quoteSource: e.target.value })} placeholder="Contoh: Lamaran [Nama] & [Nama]" className="mt-1 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2.5 text-xs text-white" />
+                </label>
+              </section>
+
               {/* Akad & Resepsi Events */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Akad */}
@@ -1265,6 +1278,10 @@ export const MasterDashboard: React.FC = () => {
                     Jadwal Acara Lamaran
                   </h3>
                   <div className="space-y-3">
+                    <div>
+                      <label className="block text-[11px] text-stone-400 mb-1">Judul Acara</label>
+                      <input type="text" value={data.events.akad.title} onChange={e => updateData(prev => ({ ...prev, events: { ...prev.events, akad: { ...prev.events.akad, title: e.target.value } } }))} placeholder="Contoh: Acara Lamaran [Nama] & [Nama]" className="w-full px-3 py-2 text-xs bg-stone-900 border border-stone-700 rounded-lg text-white" />
+                    </div>
                     <div>
                       <label className="block text-[11px] text-stone-400 mb-1">Hari &amp; Tanggal</label>
                       <input

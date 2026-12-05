@@ -95,8 +95,6 @@ export interface ThemeSettings {
 export interface ReferencePhoto { url: string; caption?: string }
 
 export interface WeddingData {
-  /** Published text edits keyed by stable DOM text-node paths. */
-  textOverrides?: Record<string, string>;
   title: string;
   weddingDate: string; // YYYY-MM-DDTHH:mm:ss for countdown
   quote: string;

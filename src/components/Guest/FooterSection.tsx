@@ -27,7 +27,7 @@ export const FooterSection: React.FC = () => {
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.25 }} transition={{ duration: 1.05, delay: 0.18, ease: [0.22, 1, 0.36, 1] }} className="pt-6 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between max-w-4xl mx-auto text-xs text-stone-500 gap-3">
-        <p>© 2026 Lamaran {data.groom.nickname} &amp; {data.bride.nickname}. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Lamaran {data.groom.nickname} &amp; {data.bride.nickname}. All rights reserved.</p>
 
         <button
           onClick={() => setMode('master')}

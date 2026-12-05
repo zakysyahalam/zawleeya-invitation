@@ -20,12 +20,7 @@ export const CoverEnvelope: React.FC = () => {
     openCover();
   };
 
-  const formattedDate = new Date(data.weddingDate).toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const formattedDate = data.events.akad.date;
 
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-stone-950 overflow-hidden">
@@ -33,7 +28,7 @@ export const CoverEnvelope: React.FC = () => {
       <div className="absolute inset-0 z-0">
         <img
           src={data.heroImage}
-          alt="Wedding Cover"
+          alt={`Sampul undangan ${data.groom.name} & ${data.bride.name}`}
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover opacity-35 scale-105 filter blur-xs transition-transform duration-1000"
         />

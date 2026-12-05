@@ -41,7 +41,7 @@ export const ModeBar: React.FC = () => {
           </div>
           <div>
             <h1 className="font-serif text-sm sm:text-base font-semibold tracking-wide text-stone-100 whitespace-nowrap">
-              {data.title}
+              {data.groom.nickname} & {data.bride.nickname}
             </h1>
             <p className="text-[11px] text-stone-400 hidden sm:block">
               {mode === 'guest' ? 'Mode Tamu Undangan' : 'Mode Master / Pengelola Acara'}

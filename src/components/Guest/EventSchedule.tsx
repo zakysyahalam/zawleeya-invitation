@@ -17,7 +17,7 @@ export const EventSchedule: React.FC = () => {
             Waktu &amp; Lokasi Acara
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
-            Acara Lamaran Zaky & Aulia
+            {data.events.akad.title}
           </h2>
           <p className="text-sm text-stone-600">
             Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir pada:

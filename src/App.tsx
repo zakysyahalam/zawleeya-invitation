@@ -64,7 +64,7 @@ const AppContent: React.FC = () => {
   return <div className="min-h-screen bg-stone-100 flex flex-col">
     {mode === 'master' && auth.authenticated && <div className="sticky top-0 z-50 bg-stone-950 text-stone-300 px-4 py-2 flex items-center justify-end gap-3 text-xs"><span>Master: {auth.email}</span><button onClick={logout} className="flex items-center gap-1.5 rounded bg-stone-800 hover:bg-stone-700 px-3 py-1.5"><LogOut className="w-3.5 h-3.5" /> Keluar</button></div>}
     {auth.authenticated && <ModeBar />}
-    <div className="flex-1">{mode === 'master' && auth.authenticated ? <MasterDashboard /> : <GuestView canEdit={auth.authenticated} />}</div>
+    <div className="flex-1">{mode === 'master' && auth.authenticated ? <MasterDashboard /> : <GuestView />}</div>
   </div>;
 };
 export default function App() { return <WeddingProvider><AppContent /></WeddingProvider>; }

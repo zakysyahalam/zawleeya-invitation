@@ -8,7 +8,6 @@ interface WeddingContextType {
   updateData: (updater: Partial<WeddingData> | ((prev: WeddingData) => WeddingData)) => void;
   resetData: () => void;
   savePublishedData: () => Promise<void>;
-  publishTextOverrides: (overrides: Record<string, string>) => Promise<void>;
   mode: 'guest' | 'master';
   setMode: (mode: 'guest' | 'master') => void;
   guestName: string;
@@ -80,9 +79,10 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const parsed = JSON.parse(saved);
         const legacy = String(parsed.title || '').toLowerCase().includes('wedding') || ['Dimas', 'Raisa'].includes(parsed.groom?.nickname) || ['Dimas', 'Raisa'].includes(parsed.bride?.nickname);
         const source = legacy ? { ...parsed, title: INITIAL_WEDDING_DATA.title, weddingDate: INITIAL_WEDDING_DATA.weddingDate, quote: INITIAL_WEDDING_DATA.quote, quoteSource: INITIAL_WEDDING_DATA.quoteSource, groom: INITIAL_WEDDING_DATA.groom, bride: INITIAL_WEDDING_DATA.bride, events: INITIAL_WEDDING_DATA.events, dressCode: INITIAL_WEDDING_DATA.dressCode, gifts: [], rsvps: [] } : parsed;
+        const { textOverrides: _legacyTextOverrides, ...cleanSource } = source;
         return {
           ...INITIAL_WEDDING_DATA,
-          ...source,
+          ...cleanSource,
           groom: { ...INITIAL_WEDDING_DATA.groom, ...(source.groom || {}) },
           bride: { ...INITIAL_WEDDING_DATA.bride, ...(source.bride || {}) },
           events: { ...INITIAL_WEDDING_DATA.events, ...(source.events || {}) },
@@ -125,8 +125,9 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             gifts: [],
             rsvps: [],
           } : saved;
+          const { textOverrides: _legacyTextOverrides, ...cleanSource } = source;
           setData({
-            ...INITIAL_WEDDING_DATA, ...source,
+            ...INITIAL_WEDDING_DATA, ...cleanSource,
             groom: { ...INITIAL_WEDDING_DATA.groom, ...(source.groom || {}) },
             bride: { ...INITIAL_WEDDING_DATA.bride, ...(source.bride || {}) },
             events: { ...INITIAL_WEDDING_DATA.events, ...(source.events || {}) },
@@ -380,14 +381,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(optimizedData)); } catch {}
   };
 
-  const publishTextOverrides = async (overrides: Record<string, string>) => {
-    const nextData = { ...data, textOverrides: overrides };
-    const response = await fetch('/api/wedding-data', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: nextData }) });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || 'Gagal menyimpan perubahan teks.');
-    setData(nextData);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData)); } catch {}
-  };
+
 
   const resetData = () => {
     pauseAudio();
@@ -452,7 +446,6 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         updateData,
         resetData,
         savePublishedData,
-        publishTextOverrides,
         mode,
         setMode,
         guestName,

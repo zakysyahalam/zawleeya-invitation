@@ -81,7 +81,7 @@ export const HeroSection: React.FC = () => {
       <div className="absolute inset-0 z-0">
         <img
           src={data.heroImage}
-          alt="Lamaran Zaky & Aulia"
+          alt={`Lamaran ${data.groom.name} & ${data.bride.name}`}
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover brightness-[0.45] scale-100 transition-all duration-700"
         />
