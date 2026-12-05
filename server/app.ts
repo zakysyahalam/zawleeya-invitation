@@ -311,7 +311,7 @@ app.get('/api/moments/access', async (req, res, next) => {
     res.json({ valid: !!record, guestName: record?.name || null, remaining: record ? Math.max(0, MAX_PHOTOS_PER_INVITATION - Number(await redis().get(`wedding:moment-count:${token}`) || 0)) : 0 });
   } catch (e) { next(e); }
 });
-app.post('/api/moments/upload', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '8mb' }), async (req, res, next) => {
+app.post('/api/moments/upload', express.raw({ type: 'image/jpeg', limit: '8mb' }), async (req, res, next) => {
   let reserved = false; let reservationToken = ''; let uploadLockKey = '';
   try {
     const token = String(req.query.invite || '');
@@ -319,11 +319,9 @@ app.post('/api/moments/upload', express.raw({ type: ['image/jpeg', 'image/png', 
     if (!record) return res.status(403).json({ error: 'Link undangan tidak valid.' });
     if (!blobToken()) return res.status(503).json({ error: 'Penyimpanan foto belum dikonfigurasi. Hubungi Master.' });
     const contentType = String(req.headers['content-type'] || '').split(';')[0].toLowerCase();
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType) || !Buffer.isBuffer(req.body) || req.body.length < 1 || req.body.length > MAX_PHOTO_BYTES) return res.status(400).json({ error: 'Gunakan foto JPG, PNG, atau WebP maksimal 8 MB.' });
-    const validBytes = contentType === 'image/jpeg' ? req.body[0] === 0xff && req.body[1] === 0xd8 && req.body[2] === 0xff
-      : contentType === 'image/png' ? req.body.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
-      : req.body.toString('ascii', 0, 4) === 'RIFF' && req.body.toString('ascii', 8, 12) === 'WEBP';
-    if (!validBytes) return res.status(400).json({ error: 'Konten file bukan gambar dengan format yang valid.' });
+    if (contentType !== 'image/jpeg' || !Buffer.isBuffer(req.body) || req.body.length < 1 || req.body.length > MAX_PHOTO_BYTES) return res.status(400).json({ error: 'Foto harus berasal dari kamera dan berformat JPEG, maksimal 8 MB.' });
+    const validBytes = req.body[0] === 0xff && req.body[1] === 0xd8 && req.body[2] === 0xff;
+    if (!validBytes) return res.status(400).json({ error: 'Data foto kamera tidak valid.' });
     const db = redis();
     const uploadId = String(req.headers['x-upload-id'] || '');
     if (!/^[a-f0-9-]{20,64}$/i.test(uploadId)) return res.status(400).json({ error: 'Identitas upload tidak valid.' });
@@ -335,7 +333,7 @@ app.post('/api/moments/upload', express.raw({ type: ['image/jpeg', 'image/png', 
     if (Number(count) < 0) { await db.del(uploadLockKey); uploadLockKey = ''; return res.status(429).json({ error: 'You have reached the maximum of 10 photos for your invitation.' }); }
     reserved = true; reservationToken = token;
     const photoId = crypto.randomUUID();
-    const storageKey = `moments/${photoId}.${contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg'}`;
+    const storageKey = `moments/${photoId}.jpg`;
     const blobResponse = await fetch(`https://blob.vercel-storage.com/${storageKey}`, { method: 'PUT', headers: { authorization: `Bearer ${blobToken()}`, 'x-api-version': '7', 'x-content-type': contentType, 'x-add-random-suffix': '0', 'x-cache-control-max-age': '31536000' }, body: req.body as unknown as BodyInit });
     const blob = await blobResponse.json() as { url?: string; pathname?: string; error?: { message?: string } };
     if (!blobResponse.ok || !blob.url) throw new Error(blob.error?.message || 'Upload ke object storage gagal.');
