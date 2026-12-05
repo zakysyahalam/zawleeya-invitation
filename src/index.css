@@ -43,3 +43,47 @@ html {
 .animate-spin-slow {
   animation: spin-slow 12s linear infinite;
 }
+
+/* Moments pages: restrained, editorial transitions */
+@keyframes moments-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes moments-header-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes moments-card-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes moments-empty-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.moments-page-enter { animation: moments-page-in .55s ease both; }
+.moments-header-enter { animation: moments-header-in .65s cubic-bezier(.2,.7,.2,1) both; }
+.moment-card { animation: moments-card-in .55s cubic-bezier(.2,.7,.2,1) both; }
+.moments-empty-enter { animation: moments-empty-in .6s ease both; }
+.moments-feature .moments-feature-kicker,
+.moments-feature .moments-feature-title,
+.moments-feature .moments-feature-copy,
+.moments-feature .moments-feature-actions,
+.moments-feature .moments-feature-qr {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+}
+.moments-feature.is-visible .moments-feature-kicker { opacity: 1; transform: translateY(0); transition-delay: .05s; }
+.moments-feature.is-visible .moments-feature-title { opacity: 1; transform: translateY(0); transition-delay: .14s; }
+.moments-feature.is-visible .moments-feature-copy { opacity: 1; transform: translateY(0); transition-delay: .23s; }
+.moments-feature.is-visible .moments-feature-actions { opacity: 1; transform: translateY(0); transition-delay: .32s; }
+.moments-feature.is-visible .moments-feature-qr { opacity: 1; transform: translateY(0); transition-delay: .42s; }
+@media (prefers-reduced-motion: reduce) {
+  .moments-page-enter, .moments-header-enter, .moment-card, .moments-empty-enter { animation: none !important; }
+  .moments-feature .moments-feature-kicker,
+  .moments-feature .moments-feature-title,
+  .moments-feature .moments-feature-copy,
+  .moments-feature .moments-feature-actions,
+  .moments-feature .moments-feature-qr { opacity: 1; transform: none; transition: none; }
+}
