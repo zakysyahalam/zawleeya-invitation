@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 
 export const MomentsSection: React.FC = () => {
-  const token = new URLSearchParams(window.location.search).get('invite') || '';
+  // '+' is used inside readable invitation tokens; URLSearchParams decodes it as a space.
+  const token = (new URLSearchParams(window.location.search).get('invite') || '').replace(/ /g, '+');
   const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   const [qr, setQr] = useState('');
   useEffect(() => {

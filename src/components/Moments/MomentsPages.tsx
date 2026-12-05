@@ -31,7 +31,8 @@ export const MomentsGalleryPage: React.FC = () => {
 
 export const MomentsCapturePage: React.FC = () => {
   const params = new URLSearchParams(window.location.search);
-  const token = params.get('invite') || '';
+  // Preserve literal '+' characters in legacy invitation URLs (form-style query parsing turns '+' into spaces).
+  const token = (params.get('invite') || '').replace(/ /g, '+');
   const returnTo = safeReturnTo(params.get('returnTo'));
   const galleryUrl = `/moments?returnTo=${encodeURIComponent(returnTo)}`;
   const videoRef = useRef<HTMLVideoElement>(null);

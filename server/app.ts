@@ -305,7 +305,7 @@ app.get('/api/invitations/:token/moments-access', async (req, res, next) => {
 });
 app.get('/api/moments/access', async (req, res, next) => {
   try {
-    const token = String(req.query.invite || '');
+    const token = String(req.query.invite || '').replace(/ /g, '+');
     const record = await validInvitation(token);
     res.setHeader('Cache-Control', 'no-store');
     res.json({ valid: !!record, guestName: record?.name || null, remaining: record ? Math.max(0, MAX_PHOTOS_PER_INVITATION - Number(await redis().get(`wedding:moment-count:${token}`) || 0)) : 0 });
@@ -314,7 +314,7 @@ app.get('/api/moments/access', async (req, res, next) => {
 app.post('/api/moments/upload', express.raw({ type: 'image/jpeg', limit: '8mb' }), async (req, res, next) => {
   let reserved = false; let reservationToken = ''; let uploadLockKey = '';
   try {
-    const token = String(req.query.invite || '');
+    const token = String(req.query.invite || '').replace(/ /g, '+');
     const record = await validInvitation(token);
     if (!record) return res.status(403).json({ error: 'Link undangan tidak valid.' });
     if (!blobToken()) return res.status(503).json({ error: 'Penyimpanan foto belum dikonfigurasi. Hubungi Master.' });
