@@ -290,18 +290,39 @@ app.post('/api/invitations/:token/rsvp', async (req, res, next) => {
 
 // Guest photo moments: browser uploads directly to Vercel Blob; Redis stores metadata only.
 const MAX_PHOTO_BYTES = 30 * 1024 * 1024;
-const MAX_PHOTOS_PER_INVITATION = 10;
+const MAX_PHOTOS_PER_INVITATION = 5;
 const photoKey = (id: string) => `wedding:moment:${id}`;
+const momentsConfigKey = 'wedding:moments-config';
+async function momentsWindowOpen(db: Redis) {
+  const config = await db.get<any>(momentsConfigKey);
+  if (!config?.startAt || !config?.endAt) return false;
+  const now = Date.now(), start = new Date(config.startAt).getTime(), end = new Date(config.endAt).getTime();
+  return Number.isFinite(start) && Number.isFinite(end) && start <= now && now <= end;
+}
 const blobToken = () => process.env.BLOB_READ_WRITE_TOKEN || '';
 async function validInvitation(token: string) {
   if (!token || token.length > 160 || !/^[a-f0-9]{10}-[A-Za-z0-9+_-]+$/i.test(token)) return null;
   return await redis().get<any>(`wedding:invitation:${token}`);
 }
+app.get('/api/master/moments-config', requireMaster, async (_req, res, next) => {
+  try { const config = await redis().get<any>(momentsConfigKey) || { startAt: '', endAt: '' }; res.setHeader('Cache-Control', 'no-store'); res.json(config); }
+  catch (e) { next(e); }
+});
+app.put('/api/master/moments-config', requireMaster, async (req, res, next) => {
+  try {
+    const startAt = String(req.body?.startAt || ''), endAt = String(req.body?.endAt || '');
+    const start = new Date(startAt).getTime(), end = new Date(endAt).getTime();
+    if (!startAt || !endAt || !Number.isFinite(start) || !Number.isFinite(end) || start >= end) return res.status(400).json({ error: 'Atur tanggal dan jam mulai serta selesai yang valid. Waktu selesai harus setelah waktu mulai.' });
+    const config = { startAt: new Date(start).toISOString(), endAt: new Date(end).toISOString() };
+    await redis().set(momentsConfigKey, config); res.json(config);
+  } catch (e) { next(e); }
+});
 app.get('/api/invitations/:token/moments-access', async (req, res, next) => {
   try {
     const record = await validInvitation(req.params.token);
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ valid: !!record, captureUrl: record ? `/moments/capture?invite=${encodeURIComponent(req.params.token)}` : null });
+    const enabled = !!record && record.attendance === 'hadir' && await momentsWindowOpen(redis());
+    res.json({ valid: !!record, eligible: !!record && record.attendance === 'hadir', enabled, captureUrl: enabled ? `/moments/capture?invite=${encodeURIComponent(req.params.token)}` : null });
   } catch (e) { next(e); }
 });
 app.get('/api/moments/access', async (req, res, next) => {
@@ -310,13 +331,15 @@ app.get('/api/moments/access', async (req, res, next) => {
     const record = await validInvitation(token);
     res.setHeader('Cache-Control', 'no-store');
     let remaining = 0;
-    if (record) {
+    const eligible = !!record && record.attendance === 'hadir';
+    const enabled = eligible && await momentsWindowOpen(redis());
+    if (record && enabled) {
       const db = redis();
       const count = Number(await db.get(`wedding:moment-count:${token}`) || 0);
       const active = await db.eval(`redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1]); return redis.call('ZCARD', KEYS[1])`, [`wedding:moment-reservations:${token}`], [String(Date.now())]);
       remaining = Math.max(0, MAX_PHOTOS_PER_INVITATION - count - Number(active));
     }
-    res.json({ valid: !!record, guestName: record?.name || null, remaining });
+    res.json({ valid: !!record, eligible, enabled, guestName: record?.name || null, remaining });
   } catch (e) { next(e); }
 });
 
@@ -334,6 +357,8 @@ app.post('/api/moments/upload-token', async (req, res, next) => {
         const uploadId = String(payload.uploadId || '');
         const record = await validInvitation(token);
         if (!record) throw new Error('Link undangan tidak valid.');
+        if (record.attendance !== 'hadir') throw new Error('Fitur Capture Moments hanya tersedia untuk tamu yang sudah konfirmasi hadir.');
+        if (!await momentsWindowOpen(redis())) throw new Error('Periode Capture Moments belum dibuka atau sudah berakhir.');
         if (!/^[a-f0-9-]{20,64}$/i.test(uploadId)) throw new Error('Identitas upload tidak valid.');
         if (pathname !== `moments/${uploadId}.jpg`) throw new Error('Lokasi penyimpanan foto tidak valid.');
         const db = redis();
@@ -343,7 +368,7 @@ app.post('/api/moments/upload-token', async (req, res, next) => {
         const countKey = `wedding:moment-count:${token}`;
         const reservationsKey = `wedding:moment-reservations:${token}`;
         const reservedCount = await db.eval(`redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1]); local completed=tonumber(redis.call('GET', KEYS[2]) or '0'); local active=redis.call('ZCARD', KEYS[1]); if completed + active >= tonumber(ARGV[4]) then return -1 end; redis.call('ZADD', KEYS[1], ARGV[2], ARGV[3]); return completed + active + 1`, [reservationsKey, countKey], [String(Date.now()), String(Date.now() + 30 * 60 * 1000), uploadId, String(MAX_PHOTOS_PER_INVITATION)]);
-        if (Number(reservedCount) < 0) { await db.del(lockKey); throw new Error('You have reached the maximum of 10 photos for your invitation.'); }
+        if (Number(reservedCount) < 0) { await db.del(lockKey); throw new Error('You have reached the maximum of 5 photos for your invitation.'); }
         const photoId = crypto.randomUUID();
         await db.set(`wedding:moment-upload-status:${token}:${uploadId}`, 'reserved', { ex: 1800 });
         return {
@@ -356,7 +381,7 @@ app.post('/api/moments/upload-token', async (req, res, next) => {
       onUploadCompleted: async ({ blob, tokenPayload }) => {
         const payload = JSON.parse(tokenPayload || '{}') as { token: string; uploadId: string; photoId: string; guestName: string };
         const record = await validInvitation(payload.token);
-        if (!record || !blob.url || !payload.photoId || blob.contentType !== 'image/jpeg' || !String(blob.pathname || '').startsWith('moments/')) throw new Error('Upload tidak dapat diverifikasi.');
+        if (!record || record.attendance !== 'hadir' || !blob.url || !payload.photoId || blob.contentType !== 'image/jpeg' || !String(blob.pathname || '').startsWith('moments/')) throw new Error('Upload tidak dapat diverifikasi.');
         const db = redis();
         const lockKey = `wedding:moment-upload:${payload.token}:${payload.uploadId}`;
         const lockState = await db.get<string>(lockKey);

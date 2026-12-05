@@ -8,11 +8,13 @@ export const MomentsSection: React.FC = () => {
   const [qr, setQr] = useState('');
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
+  const [captureAccess, setCaptureAccess] = useState<{ eligible: boolean; enabled: boolean } | null>(null);
   useEffect(() => {
     let active = true;
     if (!token) return;
     fetch(`/api/invitations/${encodeURIComponent(token)}/moments-access`, { cache: 'no-store' })
       .then(r => r.json()).then(async result => {
+        if (active) setCaptureAccess({ eligible: !!result.eligible, enabled: !!result.enabled });
         if (active && result.valid && result.captureUrl) {
           const url = `${window.location.origin}${result.captureUrl}&returnTo=${encodeURIComponent(returnTo)}`;
           const data = await QRCode.toDataURL(url, { width: 280, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#292524', light: '#ffffff' } });
@@ -29,6 +31,7 @@ export const MomentsSection: React.FC = () => {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  if (!token || !captureAccess?.eligible || !captureAccess.enabled) return null;
   return <section ref={sectionRef} className={`moments-feature px-4 py-16 sm:px-6 ${visible ? 'is-visible' : ''}`}>
     <div className="mx-auto max-w-3xl rounded-3xl border border-amber-100 bg-[#fbf8f1] p-7 text-center shadow-sm sm:p-10">
       <p className="moments-feature-kicker text-xs font-semibold uppercase tracking-[.22em] text-amber-800">The memories we make</p>

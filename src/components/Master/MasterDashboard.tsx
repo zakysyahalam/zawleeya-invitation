@@ -78,6 +78,24 @@ export const MasterDashboard: React.FC = () => {
   const [momentPhotos, setMomentPhotos] = useState<any[]>([]);
   const [momentsBusy, setMomentsBusy] = useState(false);
   const [momentsMessage, setMomentsMessage] = useState('');
+  const [captureStartAt, setCaptureStartAt] = useState('');
+  const [captureEndAt, setCaptureEndAt] = useState('');
+  const [captureConfigBusy, setCaptureConfigBusy] = useState(false);
+  const [captureConfigMessage, setCaptureConfigMessage] = useState('');
+  const toLocalDateTime = (value: string) => { if (!value) return ''; const d = new Date(value); const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return local.toISOString().slice(0,16); };
+  const loadCaptureConfig = async () => {
+    try { const r = await fetch('/api/master/moments-config', { cache: 'no-store' }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Gagal memuat jadwal.'); setCaptureStartAt(toLocalDateTime(v.startAt || '')); setCaptureEndAt(toLocalDateTime(v.endAt || '')); }
+    catch (e) { setCaptureConfigMessage(e instanceof Error ? e.message : 'Gagal memuat jadwal.'); }
+  };
+  const saveCaptureConfig = async () => {
+    setCaptureConfigBusy(true); setCaptureConfigMessage('');
+    try {
+      const r = await fetch('/api/master/moments-config', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ startAt: new Date(captureStartAt).toISOString(), endAt: new Date(captureEndAt).toISOString() }) });
+      const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Gagal menyimpan jadwal.');
+      setCaptureConfigMessage('Jadwal Capture Moments berhasil disimpan.');
+    } catch (e) { setCaptureConfigMessage(e instanceof Error ? e.message : 'Gagal menyimpan jadwal.'); } finally { setCaptureConfigBusy(false); }
+  };
+
   const loadMomentPhotos = async () => {
     setMomentsBusy(true); setMomentsMessage('');
     try { const r = await fetch('/api/master/moments', { cache: 'no-store' }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Gagal memuat foto.'); setMomentPhotos(Array.isArray(v) ? v : []); }
@@ -88,7 +106,7 @@ export const MasterDashboard: React.FC = () => {
     try { const r = await fetch(`/api/master/moments/${encodeURIComponent(id)}`, { method: 'DELETE' }); const v = await r.json(); if (!r.ok) throw new Error(v.error || 'Gagal menghapus foto.'); setMomentPhotos(old => old.filter(p => p.photoId !== id)); setMomentsMessage('Foto berhasil dihapus.'); }
     catch (e) { setMomentsMessage(e instanceof Error ? e.message : 'Gagal menghapus foto.'); }
   };
-  useEffect(() => { if (activeTab === 'moments') void loadMomentPhotos(); }, [activeTab]);
+  useEffect(() => { if (activeTab === 'moments') { void loadMomentPhotos(); void loadCaptureConfig(); } }, [activeTab]);
 
   const [whitelistEmails, setWhitelistEmails] = useState<string[]>([]);
   const [whitelistInput, setWhitelistInput] = useState('');
@@ -487,6 +505,14 @@ export const MasterDashboard: React.FC = () => {
           {activeTab === 'moments' && (
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-3"><div><h3 className="font-serif text-xl text-white">Capture Our Special Moments</h3><p className="mt-1 text-xs text-stone-400">Foto yang diunggah guest melalui halaman Photo Capture.</p></div><button onClick={() => void loadMomentPhotos()} className="rounded-lg bg-stone-800 px-3 py-2 text-xs text-white">Refresh</button></div>
+              <div className="rounded-xl border border-amber-500/30 bg-stone-950 p-4 space-y-3">
+                <div><h4 className="text-sm font-semibold text-white">Jadwal Capture Moments</h4><p className="mt-1 text-xs text-stone-400">Guest hanya dapat mengambil atau mengunggah foto jika sudah konfirmasi hadir dan waktu saat ini berada di antara jadwal berikut.</p></div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="space-y-1 text-xs text-stone-300">Mulai tanggal & jam<input type="datetime-local" value={captureStartAt} onChange={e => setCaptureStartAt(e.target.value)} className="w-full rounded-lg border border-stone-700 bg-stone-900 p-2.5 text-sm text-white"/></label>
+                  <label className="space-y-1 text-xs text-stone-300">Selesai tanggal & jam<input type="datetime-local" value={captureEndAt} onChange={e => setCaptureEndAt(e.target.value)} className="w-full rounded-lg border border-stone-700 bg-stone-900 p-2.5 text-sm text-white"/></label>
+                </div>
+                <div className="flex flex-wrap items-center gap-3"><button type="button" disabled={captureConfigBusy || !captureStartAt || !captureEndAt} onClick={() => void saveCaptureConfig()} className="rounded-lg bg-amber-600 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">{captureConfigBusy ? 'Menyimpan...' : 'Simpan Jadwal'}</button>{captureConfigMessage && <p className="text-xs text-amber-300">{captureConfigMessage}</p>}</div>
+              </div>
               {momentsMessage && <p className="rounded-lg bg-stone-800 p-3 text-xs text-amber-200">{momentsMessage}</p>}
               {momentsBusy ? <p className="text-sm text-stone-400">Memuat foto...</p> : momentPhotos.length === 0 ? <p className="rounded-xl border border-dashed border-stone-700 p-10 text-center text-sm text-stone-400">Belum ada foto yang diunggah.</p> :
                 <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{momentPhotos.map(photo => <article key={photo.photoId} className="overflow-hidden rounded-xl border border-stone-800 bg-stone-950"><img src={photo.imageUrl} alt={photo.guestName} className="aspect-square w-full object-cover"/><div className="space-y-2 p-3"><p className="truncate text-xs font-semibold text-white">{photo.guestName}</p><p className="text-[10px] text-stone-400">{new Date(photo.createdAt).toLocaleString('id-ID')}</p><button onClick={() => void deleteMomentPhoto(photo.photoId)} className="w-full rounded-lg bg-red-950 px-3 py-2 text-xs text-red-200 hover:bg-red-900">Hapus Foto</button></div></article>)}</div>}
