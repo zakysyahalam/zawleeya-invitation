@@ -3,6 +3,7 @@ import { WeddingProvider, useWedding } from './context/WeddingContext';
 import { ModeBar } from './components/Navigation/ModeBar';
 import { GuestView } from './components/Guest/GuestView';
 import { MasterDashboard } from './components/Master/MasterDashboard';
+import { MomentsCapturePage, MomentsGalleryPage } from './components/Moments/MomentsPages';
 import { ShieldCheck, LogIn, LogOut, AlertTriangle, Eye } from 'lucide-react';
 
 type AuthState = { loading: boolean; authenticated: boolean; email: string | null; error: string | null };
@@ -47,6 +48,8 @@ const AppContent: React.FC = () => {
   }, []);
   const logout = async () => { await fetch('/api/auth/logout', { method: 'POST' }); setAuth({ loading: false, authenticated: false, email: null, error: null }); setMode('guest'); window.history.replaceState({}, '', window.location.pathname + window.location.search.replace(/([?&])mode=master(&|$)/, '$1').replace(/[?&]$/, '')); };
   if (auth.loading) return <div className="min-h-screen bg-stone-100 flex items-center justify-center text-stone-600 text-sm">Memeriksa sesi...</div>;
+  if (window.location.pathname === '/moments/capture') return <MomentsCapturePage />;
+  if (window.location.pathname === '/moments') return <MomentsGalleryPage />;
   const requestedMaster = new URLSearchParams(window.location.search).get('mode') === 'master';
   const params = new URLSearchParams(window.location.search);
   const explicitGuest = params.get('mode') === 'guest' || params.has('to') || params.has('invite');
