@@ -331,7 +331,7 @@ app.post('/api/moments/upload', express.raw({ type: ['image/jpeg', 'image/png', 
     const lock = await db.set(uploadLockKey, 'processing', { nx: true, ex: 600 });
     if (!lock) return res.status(409).json({ error: 'Foto ini sedang diproses atau sudah pernah dikirim.' });
     const countKey = `wedding:moment-count:${token}`;
-    const count = await db.eval<number>(`local n=redis.call('INCR', KEYS[1]); if n > tonumber(ARGV[1]) then redis.call('DECR', KEYS[1]); return -1 end; return n`, [countKey], [String(MAX_PHOTOS_PER_INVITATION)]);
+    const count = await db.eval(`local n=redis.call('INCR', KEYS[1]); if n > tonumber(ARGV[1]) then redis.call('DECR', KEYS[1]); return -1 end; return n`, [countKey], [String(MAX_PHOTOS_PER_INVITATION)]);
     if (Number(count) < 0) { await db.del(uploadLockKey); uploadLockKey = ''; return res.status(429).json({ error: 'You have reached the maximum of 10 photos for your invitation.' }); }
     reserved = true; reservationToken = token;
     const photoId = crypto.randomUUID();
