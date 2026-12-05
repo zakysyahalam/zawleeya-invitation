@@ -38,7 +38,6 @@ export const EventSchedule: React.FC = () => {
                 <div className="flex items-start gap-3"><Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" /><p className="font-medium">{data.events.akad.time}</p></div>
                 <div className="flex items-start gap-3"><MapPin className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" /><div><p className="font-semibold text-stone-900">{data.events.akad.venue}</p><p className="text-xs text-stone-500 mt-0.5">{data.events.akad.address}</p></div></div>
               </div>
-              {data.events.akad.note && <div className="p-3 bg-stone-50 rounded-lg text-xs text-stone-600 italic border border-stone-100">{data.events.akad.note}</div>}
             </div>
             <div className="pt-4 border-t border-stone-100"><a href={data.events.akad.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium transition-colors"><MapPin className="w-3.5 h-3.5 text-amber-400"/><span>Buka Petunjuk Lokasi (Google Maps)</span><ExternalLink className="w-3 h-3 text-stone-400"/></a></div>
           </motion.div>

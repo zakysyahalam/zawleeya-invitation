@@ -80,7 +80,6 @@ export const INITIAL_WEDDING_DATA: WeddingData = {
       venue: 'The Sunday Cafe Purwakarta',
       address: 'Jl. Jendral Sudirman No.124, Nagri Tengah, Kec. Purwakarta, Kabupaten Purwakarta, Jawa Barat 41114',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Sunday+Cafe+Purwakarta',
-      note: 'Kedatangan keluarga dan penyerahan hantaran dimulai pukul 12.30 WIB.',
     },
     resepsi: {
       title: 'Makan Bersama',
