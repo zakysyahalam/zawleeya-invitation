@@ -82,3 +82,16 @@ html {
   .moments-feature .moments-feature-actions,
   .moments-feature .moments-feature-qr { opacity: 1; transform: none; transition: none; }
 }
+
+
+@keyframes moments-rsvp-highlight {
+  0% { box-shadow: 0 0 0 0 rgba(180, 120, 35, 0); }
+  35% { box-shadow: 0 0 0 8px rgba(180, 120, 35, .16); }
+  100% { box-shadow: 0 0 0 0 rgba(180, 120, 35, 0); }
+}
+.moments-rsvp-focus > div {
+  animation: moments-rsvp-highlight 1.6s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moments-rsvp-focus > div { animation: none !important; }
+}

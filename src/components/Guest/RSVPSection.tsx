@@ -58,7 +58,11 @@ export const RSVPSection: React.FC = () => {
       if (!response.ok) throw new Error(result.error || 'Konfirmasi gagal dikirim.');
       setInvitation({ ...invitation, attendance, respondedAt: new Date().toISOString() });
       setMessage('Konfirmasi dan ucapan berhasil dikirim. Terima kasih!');
-      await loadGuestbook();
+      void loadGuestbook();
+      if (attendance === 'hadir') {
+        // Let the RSVP success state render before asking the moments section to scroll into view.
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent('zawleeya:rsvp-confirmed')), 450);
+      }
     } catch (e) { setMessage(e instanceof Error ? e.message : 'Konfirmasi gagal dikirim.'); }
     finally { setSaving(false); }
   };
@@ -67,7 +71,7 @@ export const RSVPSection: React.FC = () => {
     <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }} className="text-center mb-9 space-y-3">
       <p className="text-xs uppercase tracking-[0.25em] text-amber-800 font-semibold">Konfirmasi Kehadiran</p>
       <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-stone-900">Sampai Bertemu di Hari Lamaran</h2>
-      <p className="text-sm text-stone-600">Mohon konfirmasi kehadiran dan pilihan hidangan sebelum acara.</p>
+      <p className="text-sm text-stone-600">Mohon konfirmasi kehadiran sebelum acara.</p>
     </motion.div>
     <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.12 }} transition={{ duration: 1.125, delay: 0.09, ease: [0.22, 1, 0.36, 1] }} className="bg-white p-6 sm:p-9 rounded-3xl border border-stone-200 shadow-sm space-y-6">
       {loading ? <p className="text-center text-sm text-stone-500">Memuat undangan...</p> : !invitation ? <p className="text-center text-sm text-stone-600">{message}</p> : <>

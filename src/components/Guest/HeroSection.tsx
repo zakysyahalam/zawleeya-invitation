@@ -69,10 +69,15 @@ export const HeroSection: React.FC = () => {
       `Acara lamaran ${data.groom.name} & ${data.bride.name}.\nLokasi: ${data.events.akad.venue}`
     );
     const location = encodeURIComponent(`${data.events.resepsi.venue}, ${data.events.resepsi.address}`);
-    // Format YYYYMMDDTHHmmssZ
-    const startDate = eventDate.toISOString().replace(/-|:|\.\d\d\d/g, '');
-    const endDate = new Date(eventDate.getTime() + 3 * 3600 * 1000).toISOString().replace(/-|:|\.\d\d\d/g, '');
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startDate}/${endDate}&details=${details}&location=${location}`;
+    // Google Calendar accepts floating local date-times when no trailing Z is used.
+    // Keep the event date in Indonesia time instead of converting midnight/local time to UTC.
+    const formatCalendarDate = (date: Date) => {
+      const pad = (value: number) => String(value).padStart(2, '0');
+      return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${pad(date.getHours())}${pad(date.getMinutes())}00`;
+    };
+    const startDate = formatCalendarDate(eventDate);
+    const endDate = formatCalendarDate(new Date(eventDate.getTime() + 3 * 60 * 60 * 1000));
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startDate}/${endDate}&ctz=Asia%2FJakarta&details=${details}&location=${location}`;
   };
 
   return (

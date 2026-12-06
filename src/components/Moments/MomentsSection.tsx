@@ -8,6 +8,7 @@ export const MomentsSection: React.FC = () => {
   const [qr, setQr] = useState('');
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
+  const [pendingRsvpScroll, setPendingRsvpScroll] = useState(false);
   const [captureAccess, setCaptureAccess] = useState<{ eligible: boolean; enabled: boolean; startAt?: string | null; endAt?: string | null } | null>(null);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
@@ -66,6 +67,23 @@ export const MomentsSection: React.FC = () => {
       window.removeEventListener('pageshow', onFocus);
     };
   }, [token, returnTo]);
+  useEffect(() => {
+    const onRsvpConfirmed = () => setPendingRsvpScroll(true);
+    window.addEventListener('zawleeya:rsvp-confirmed', onRsvpConfirmed);
+    return () => window.removeEventListener('zawleeya:rsvp-confirmed', onRsvpConfirmed);
+  }, []);
+  useEffect(() => {
+    if (!pendingRsvpScroll || !captureAccess?.eligible || !sectionRef.current) return;
+    const timer = window.setTimeout(() => {
+      const node = sectionRef.current;
+      if (!node) return;
+      node.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      node.classList.add('moments-rsvp-focus');
+      window.setTimeout(() => node.classList.remove('moments-rsvp-focus'), 1900);
+      setPendingRsvpScroll(false);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [pendingRsvpScroll, captureAccess?.eligible]);
   useEffect(() => {
     const node = sectionRef.current;
     if (!node) return;
