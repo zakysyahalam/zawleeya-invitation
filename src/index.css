@@ -129,3 +129,16 @@ body:has(.moments-gallery-scroll) {
 @media (prefers-reduced-motion: reduce) {
   .moment-flower-spin { animation-duration: 4s; }
 }
+
+
+@keyframes invitation-flower-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-invitation-flower {
+  animation: invitation-flower-rotate 1.6s linear infinite;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-invitation-flower { animation-duration: 4s; }
+}

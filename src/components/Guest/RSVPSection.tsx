@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, CheckCircle2, Utensils, Users, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useWedding } from '../../context/WeddingContext';
+import { FlowerSpinner } from './FlowerSpinner';
 
 type Invitation = { token: string; name: string; quota: number; attendance: 'hadir' | 'tidak_hadir' | null; respondedAt?: string | null };
 type GuestbookEntry = { id: string; name: string; avatarId?: string; message: string; createdAt: string };
@@ -93,7 +94,7 @@ export const RSVPSection: React.FC = () => {
       <p className="text-sm text-stone-600">Mohon konfirmasi kehadiran sebelum acara.</p>
     </motion.div>
     <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.12 }} transition={{ duration: 1.125, delay: 0.09, ease: [0.22, 1, 0.36, 1] }} className="bg-white p-6 sm:p-9 rounded-3xl border border-stone-200 shadow-sm space-y-6">
-      {loading ? <p className="text-center text-sm text-stone-500">Memuat undangan...</p> : !invitation ? <p className="text-center text-sm text-stone-600">{message}</p> : <>
+      {loading ? <div className="flex justify-center py-5"><FlowerSpinner className="text-3xl" /></div> : !invitation ? <p className="text-center text-sm text-stone-600">{message}</p> : <>
         <div className="rounded-2xl bg-amber-50 border border-amber-100 p-4 flex items-center gap-3">
           <Users className="w-5 h-5 text-amber-800" />
           <div><p className="text-xs text-stone-500">Undangan untuk</p><p className="font-semibold text-stone-900">{invitation.name}</p><p className="text-xs text-stone-600">Kuota {invitation.quota} orang</p></div>
@@ -116,6 +117,11 @@ export const RSVPSection: React.FC = () => {
       <div className="text-center"><p className="text-xs uppercase tracking-[0.2em] text-amber-800 font-semibold">Buku Tamu</p><h3 className="font-serif text-2xl font-semibold text-stone-900">Ucapan &amp; Doa</h3><p className="text-xs text-stone-500">Ucapan dari keluarga dan sahabat dapat dibaca bersama.</p></div>
       {guestbook.length ? <div className="space-y-3">{[...guestbook].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(entry => { const avatar = avatars.find(item => item.id === entry.avatarId) || avatars[0] || DEFAULT_AVATARS[0]; return <article key={entry.id} className="flex items-start gap-3 rounded-2xl border border-stone-100 bg-stone-50 p-4"><img src={avatar.image} alt={avatar.label} className="h-12 w-12 shrink-0 rounded-full object-cover"/><div className="min-w-0 flex-1 space-y-1"><div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><p className="text-sm font-semibold text-stone-900">{entry.name}</p><time className="text-[10px] text-stone-400">{new Date(entry.createdAt).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</time></div><p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-700">{entry.message}</p></div></article>; })}</div> : <p className="text-center text-sm text-stone-500 py-4">Belum ada ucapan. Jadilah yang pertama memberikan doa.</p>}
     </motion.div>
+    {saving && (
+      <div className="fixed inset-0 z-[120] flex items-center justify-center bg-stone-950/35 backdrop-blur-[2px]" aria-live="polite" aria-busy="true">
+        <FlowerSpinner className="text-6xl" />
+      </div>
+    )}
     {showConfirm && (
       <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="rsvp-confirm-title">
         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
@@ -123,7 +129,7 @@ export const RSVPSection: React.FC = () => {
           <h3 id="rsvp-confirm-title" className="text-center font-serif text-2xl font-semibold text-stone-900">Periksa Kembali Pilihan Anda</h3>
           <p className="text-center text-sm leading-relaxed text-stone-600">Mohon cek kembali pilihan kehadiran dan menu Anda. Opsi ini tidak dapat diubah setelah disubmit karena akan digunakan untuk pendataan peserta dan pemesanan konsumsi.</p>
           <div className="rounded-xl bg-stone-50 p-4 text-sm text-stone-700 space-y-1"><p><b>Nama:</b> {invitation?.name}</p><p><b>Kehadiran:</b> {attendance === 'hadir' ? 'Hadir' : 'Tidak Hadir'}</p><p><b>Ucapan:</b> {guestMessage}</p>{attendance === 'hadir' && foodChoices.map((food, i) => <p key={i}><b>Menu {i + 1}:</b> {food}</p>)}</div>
-          <div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setShowConfirm(false)} className="rounded-xl border border-stone-300 px-4 py-3 text-sm font-semibold text-stone-700">Periksa Lagi</button><button type="button" disabled={saving} onClick={() => void submit()} className="rounded-xl bg-amber-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Mengirim...' : 'Ya, Submit'}</button></div>
+          <div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setShowConfirm(false)} className="rounded-xl border border-stone-300 px-4 py-3 text-sm font-semibold text-stone-700">Periksa Lagi</button><button type="button" disabled={saving} onClick={() => void submit()} className="rounded-xl bg-amber-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{saving ? <FlowerSpinner className="text-xl" /> : 'Ya, Submit'}</button></div>
         </div>
       </div>
     )}

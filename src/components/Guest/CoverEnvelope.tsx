@@ -2,9 +2,10 @@ import React from 'react';
 import { useWedding } from '../../context/WeddingContext';
 import confetti from 'canvas-confetti';
 import { MailOpen, Heart, Calendar } from 'lucide-react';
+import { FlowerSpinner } from './FlowerSpinner';
 
 export const CoverEnvelope: React.FC = () => {
-  const { data, guestName, openCover, playAudio } = useWedding();
+  const { data, guestName, guestNameLoading, openCover, playAudio } = useWedding();
 
   const handleOpen = () => {
     // Start audio directly from this user gesture so playback is not deferred
@@ -58,9 +59,9 @@ export const CoverEnvelope: React.FC = () => {
           <p className="text-xs text-stone-400 font-light">
             Kepada Yth. Bapak/Ibu/Saudara/i:
           </p>
-          <p className="text-base sm:text-lg font-serif font-medium text-amber-200">
-            {guestName}
-          </p>
+          <div className="flex min-h-7 items-center justify-center">
+            {guestNameLoading ? <FlowerSpinner className="text-2xl" /> : <p className="text-base sm:text-lg font-serif font-medium text-amber-200">{guestName}</p>}
+          </div>
           <p className="text-[11px] text-stone-500 italic">
             *Mohon maaf bila ada kesalahan penulisan nama/gelar
           </p>

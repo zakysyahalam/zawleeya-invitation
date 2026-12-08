@@ -11,6 +11,7 @@ interface WeddingContextType {
   mode: 'guest' | 'master';
   setMode: (mode: 'guest' | 'master') => void;
   guestName: string;
+  guestNameLoading: boolean;
   setGuestName: (name: string) => void;
   isCoverOpen: boolean;
   openCover: () => void;
@@ -142,6 +143,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const [guestName, setGuestName] = useState<string>('Tamu Undangan');
+  const [guestNameLoading, setGuestNameLoading] = useState<boolean>(() => /[?&]invite=/.test(window.location.search));
   const [isCoverOpen, setIsCoverOpen] = useState(false);
 
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
@@ -163,11 +165,20 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const params = new URLSearchParams(window.location.search);
     const toParam = params.get('to');
     if (toParam) setGuestName(toParam);
-    // Preserve literal '+' characters in the invitation token. URLSearchParams.get()
-    // converts them to spaces, which changes the Redis key and breaks the lookup.
+    // Preserve literal '+' characters in invitation tokens and keep the cover
+    // in a flower-only loading state until the recipient name is resolved.
     const rawInvite = window.location.search.match(/[?&]invite=([^&]*)/);
     const inviteToken = rawInvite ? rawInvite[1] : '';
-    if (inviteToken) fetch(`/api/invitations/${encodeURIComponent(inviteToken)}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(invite => { if (invite?.name) setGuestName(invite.name); }).catch(() => {});
+    if (inviteToken) {
+      setGuestNameLoading(true);
+      fetch(`/api/invitations/${encodeURIComponent(inviteToken)}`, { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(invite => { if (invite?.name) setGuestName(invite.name); })
+        .catch(() => {})
+        .finally(() => setGuestNameLoading(false));
+    } else {
+      setGuestNameLoading(false);
+    }
     // URL parameters never grant Master access. Authentication is verified by the server.
   }, []);
 
@@ -355,7 +366,11 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
 
   // Handle cover opening & autoplay
-  const openCover = () => { setIsCoverOpen(true); };
+  const openCover = () => {
+    setIsCoverOpen(true);
+    // Start the invitation's guided 40-second scroll after the cover unlocks.
+    window.dispatchEvent(new CustomEvent('zawleeya:start-rsvp-auto-scroll'));
+  };
 
   const closeCover = () => {
     setIsCoverOpen(false);
@@ -461,6 +476,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         mode,
         setMode,
         guestName,
+        guestNameLoading,
         setGuestName,
         isCoverOpen,
         openCover,

@@ -5,6 +5,7 @@ import { GuestView } from './components/Guest/GuestView';
 import { MasterDashboard } from './components/Master/MasterDashboard';
 import { MomentsCapturePage, MomentsGalleryPage } from './components/Moments/MomentsPages';
 import { ShieldCheck, LogIn, LogOut, AlertTriangle, Eye } from 'lucide-react';
+import { FlowerSpinner } from './components/Guest/FlowerSpinner';
 
 type AuthState = { loading: boolean; authenticated: boolean; email: string | null; error: string | null };
 const MasterLogin: React.FC<{ error: string | null }> = ({ error }) => (
@@ -47,7 +48,7 @@ const AppContent: React.FC = () => {
     }).catch(() => setAuth({ loading: false, authenticated: false, email: null, error: authError }));
   }, []);
   const logout = async () => { await fetch('/api/auth/logout', { method: 'POST' }); setAuth({ loading: false, authenticated: false, email: null, error: null }); setMode('guest'); window.history.replaceState({}, '', window.location.pathname + window.location.search.replace(/([?&])mode=master(&|$)/, '$1').replace(/[?&]$/, '')); };
-  if (auth.loading) return <div className="min-h-screen bg-stone-100 flex items-center justify-center text-stone-600 text-sm">Memeriksa sesi...</div>;
+  if (auth.loading) return <div className="min-h-screen bg-stone-100 flex items-center justify-center"><FlowerSpinner className="text-5xl" /></div>;
   if (window.location.pathname === '/moments/capture') return <MomentsCapturePage />;
   if (window.location.pathname === '/moments') return <MomentsGalleryPage />;
   const requestedMaster = new URLSearchParams(window.location.search).get('mode') === 'master';

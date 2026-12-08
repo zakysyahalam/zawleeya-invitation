@@ -170,10 +170,15 @@ export const HeroSection: React.FC = () => {
         </div>
 
         {/* Scroll down indicator */}
-        <div className="pt-8 flex flex-col items-center justify-center text-stone-400 text-xs animate-bounce">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('zawleeya:start-rsvp-auto-scroll'))}
+          className="pt-8 flex flex-col items-center justify-center text-stone-400 text-xs animate-bounce cursor-pointer"
+          aria-label="Mulai gulir otomatis ke Konfirmasi Kehadiran"
+        >
           <span className="tracking-widest uppercase text-[10px]">Gulir ke bawah</span>
           <ChevronDown className="w-4 h-4 mt-1" />
-        </div>
+        </button>
       </div>
     </section>
   );
