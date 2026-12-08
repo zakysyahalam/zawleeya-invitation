@@ -9,7 +9,7 @@ export const EventSchedule: React.FC = () => {
   const normalizePhoto = (photo: string | { url: string; caption?: string }, title: string) => typeof photo === 'string' ? { url: photo, title } : { ...photo, title };
 
   return (
-    <section className="py-20 px-4 sm:px-6 bg-stone-100 border-y border-stone-200">
+    <section className="py-20 px-4 sm:px-6 bg-stone-100/70 backdrop-blur-sm border-y border-stone-200/70">
       <div className="max-w-5xl mx-auto space-y-14">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }} className="text-center max-w-xl mx-auto space-y-3">

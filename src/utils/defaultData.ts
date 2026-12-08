@@ -54,6 +54,7 @@ export const INITIAL_WEDDING_DATA: WeddingData = {
   quote: 'Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan acara lamaran serta memohon doa restu dari keluarga dan kerabat.',
   quoteSource: 'Lamaran Zaky & Aulia',
   heroImage: '/src/assets/images/wedding_hero_cover_1792122623544.jpg',
+  backgroundVideoUrl: '',
   groom: {
     name: 'Zaky',
     nickname: 'Zaky',

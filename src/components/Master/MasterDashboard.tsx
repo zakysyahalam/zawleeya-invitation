@@ -946,6 +946,38 @@ export const MasterDashboard: React.FC = () => {
                 </div>
               </div>
 
+              {/* Invitation Background Video */}
+              <div className="bg-stone-950 p-6 rounded-2xl border border-stone-800 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                  <div>
+                    <h3 className="font-serif text-lg font-bold text-white">Video Background Undangan</h3>
+                    <p className="mt-1 max-w-2xl text-xs leading-relaxed text-stone-400">Video akan menjadi latar tetap di belakang halaman undangan dan tetap terlihat saat tamu melakukan scrolling. Gunakan URL file video langsung berformat MP4 atau WebM (bukan link halaman YouTube/Google Drive).</p>
+                  </div>
+                  {data.backgroundVideoUrl?.trim() && <span className="w-fit rounded-full border border-emerald-700/60 bg-emerald-950 px-3 py-1 text-[10px] text-emerald-300">Video aktif</span>}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] gap-4 items-start">
+                  <div className="space-y-2">
+                    <label className="block text-xs font-medium text-stone-300">URL Video Background</label>
+                    <input
+                      type="url"
+                      value={data.backgroundVideoUrl || ''}
+                      onChange={(e) => updateData({ backgroundVideoUrl: e.target.value })}
+                      placeholder="https://example.com/background-video.mp4"
+                      className="w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2.5 text-xs text-white placeholder:text-stone-600"
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => updateData({ backgroundVideoUrl: '' })} className="rounded-lg border border-stone-700 px-3 py-2 text-xs text-stone-300 hover:bg-stone-900">Hapus Video</button>
+                    </div>
+                    <p className="text-[10px] leading-relaxed text-stone-500">Rekomendasi: video landscape atau portrait dengan ukuran terkompresi. Video diputar otomatis, muted, dan looping. Pastikan URL dapat diakses publik melalui HTTPS.</p>
+                  </div>
+                  <div className="overflow-hidden rounded-xl border border-stone-700 bg-black aspect-video">
+                    {data.backgroundVideoUrl?.trim() ? (
+                      <video key={data.backgroundVideoUrl} src={data.backgroundVideoUrl} controls muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                    ) : <div className="flex h-full items-center justify-center px-4 text-center text-xs text-stone-500">Preview video akan tampil di sini setelah URL ditambahkan.</div>}
+                  </div>
+                </div>
+              </div>
+
               {/* Gallery Photos Section */}
               <div className="bg-stone-950 p-6 rounded-2xl border border-stone-800 space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-800 pb-4">

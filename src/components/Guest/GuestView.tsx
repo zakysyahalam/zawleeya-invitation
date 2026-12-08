@@ -12,7 +12,7 @@ import { FooterSection } from './FooterSection';
 import { FloatingMusicPlayer } from '../Audio/FloatingMusicPlayer';
 
 export const GuestView: React.FC = () => {
-  const { isCoverOpen } = useWedding();
+  const { isCoverOpen, data } = useWedding();
   const animationFrame = useRef<number | null>(null);
   const startDelay = useRef<number | null>(null);
   const previousScrollBehavior = useRef<string>('');
@@ -73,9 +73,25 @@ export const GuestView: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-stone-100 selection:bg-amber-200 selection:text-amber-900">
+    <div className="relative min-h-screen bg-transparent selection:bg-amber-200 selection:text-amber-900">
+      {data.backgroundVideoUrl?.trim() && (
+        <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+          <video
+            key={data.backgroundVideoUrl}
+            src={data.backgroundVideoUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={(event) => { event.currentTarget.style.display = 'none'; }}
+          />
+          <div className="absolute inset-0 bg-stone-950/35" />
+        </div>
+      )}
       {!isCoverOpen && <CoverEnvelope />}
-      <main className="transition-opacity duration-700">
+      <main className="relative z-10 transition-opacity duration-700">
         <HeroSection />
         <CoupleSection />
         <GallerySection />

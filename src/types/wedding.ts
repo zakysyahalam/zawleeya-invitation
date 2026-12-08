@@ -100,6 +100,7 @@ export interface WeddingData {
   quote: string;
   quoteSource: string;
   heroImage: string;
+  backgroundVideoUrl?: string; // Direct MP4/WebM URL used as the invitation page background
   groom: PersonInfo;
   bride: PersonInfo;
   events: {
