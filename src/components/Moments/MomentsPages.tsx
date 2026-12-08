@@ -32,13 +32,15 @@ export const MomentsGalleryPage: React.FC = () => {
     // the previous page left a scroll lock behind (for example, a dialog or mobile view).
     document.documentElement.style.overflow = 'auto';
     document.body.style.overflow = 'auto';
+    document.body.style.overscrollBehavior = 'auto';
     document.body.style.position = 'static';
     document.body.style.height = 'auto';
+    document.body.style.minHeight = '100%';
     window.scrollTo({ top: 0, behavior: 'auto' });
     void load(0);
   }, []);
   useEffect(() => { if (selected === null) return; const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelected(null); if (e.key === 'ArrowRight') setSelected(v => v === null ? null : Math.min(photos.length - 1, v + 1)); if (e.key === 'ArrowLeft') setSelected(v => v === null ? null : Math.max(0, v - 1)); }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); }, [selected, photos.length]);
-  return <main className="moments-gallery-scroll min-h-screen w-full bg-[#f8f5ee] px-4 py-12 text-stone-900 moments-page-enter sm:px-8" style={{ minHeight: '100dvh', height: 'auto', overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
+  return <main className="moments-gallery-scroll min-h-screen w-full bg-[#f8f5ee] px-4 py-12 text-stone-900 moments-page-enter sm:px-8" style={{ minHeight: '100dvh', height: 'auto', overflow: 'visible' }}>
     <header className="mx-auto mb-10 max-w-6xl text-center moments-header-enter"><a href={returnTo} className="text-xs text-amber-800 transition-colors hover:text-amber-950">← Kembali ke undangan</a><p className="mt-6 text-xs uppercase tracking-[.25em] text-amber-800">Our shared memories</p><h1 className="mt-2 font-serif text-4xl sm:text-5xl">All Moments</h1><p className="mt-3 text-sm text-stone-600">A collection of beautiful moments from our family and friends</p></header>
     {error && <p className="mx-auto mb-6 max-w-xl rounded-xl bg-red-50 p-4 text-center text-sm text-red-700">{error} <button onClick={() => void load(0)} className="ml-2 underline">Coba lagi</button></p>}
     {loading && photos.length === 0 && !error && <div className="grid place-items-center py-20" aria-label="Loading moments"><span className="moment-flower-spin" aria-hidden="true">🌼</span></div>}

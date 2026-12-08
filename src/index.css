@@ -113,10 +113,18 @@ html {
   filter: drop-shadow(0 2px 4px rgba(120, 90, 45, .16));
   animation: moment-flower-rotate 1.8s ease-in-out infinite;
 }
+/* The gallery uses document scrolling, not a nested fixed-height scroller.
+   This avoids the invitation cover's scroll-lock trapping the photo grid. */
 .moments-gallery-scroll {
-  overflow-y: auto !important;
+  overflow: visible !important;
   touch-action: pan-y;
-  overscroll-behavior-y: contain;
+  overscroll-behavior-y: auto;
+}
+html:has(.moments-gallery-scroll),
+body:has(.moments-gallery-scroll) {
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100%;
 }
 @media (prefers-reduced-motion: reduce) {
   .moment-flower-spin { animation-duration: 4s; }

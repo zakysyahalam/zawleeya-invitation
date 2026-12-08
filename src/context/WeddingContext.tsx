@@ -285,6 +285,18 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   useEffect(() => {
+    // Standalone Moments routes must remain scrollable. The invitation cover's
+    // scroll lock is only for the main invitation experience; keeping it active
+    // on /moments silently disables page scrolling on desktop and mobile.
+    const isStandaloneMomentsRoute = window.location.pathname === '/moments' || window.location.pathname === '/moments/capture';
+    if (isStandaloneMomentsRoute) {
+      document.documentElement.style.overflow = 'auto';
+      document.body.style.overflow = 'auto';
+      document.body.style.overscrollBehavior = 'auto';
+      document.body.style.position = 'static';
+      document.body.style.height = 'auto';
+      return;
+    }
     if (isCoverOpen) return;
     const previousOverflow = document.body.style.overflow;
     const previousOverscroll = document.body.style.overscrollBehavior;
