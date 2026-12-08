@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Utensils, Users, XCircle } from 'lucide-react';
+import { ArrowDown, CheckCircle2, Utensils, Users, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useWedding } from '../../context/WeddingContext';
 
@@ -26,6 +26,7 @@ export const RSVPSection: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [showConfirm, setShowConfirm] = useState(false);
+  const [scrollCountdown, setScrollCountdown] = useState<number | null>(null);
   const [guestMessage, setGuestMessage] = useState('');
   const [guestbook, setGuestbook] = useState<GuestbookEntry[]>([]);
   const [avatars, setAvatars] = useState<GuestbookAvatar[]>(DEFAULT_AVATARS);
@@ -60,8 +61,18 @@ export const RSVPSection: React.FC = () => {
       setMessage('Konfirmasi dan ucapan berhasil dikirim. Terima kasih!');
       void loadGuestbook();
       if (attendance === 'hadir') {
-        // Let the RSVP success state render before asking the moments section to scroll into view.
-        window.setTimeout(() => window.dispatchEvent(new CustomEvent('zawleeya:rsvp-confirmed')), 100);
+        // Give guests five seconds to read the success message before moving to the capture QR.
+        setScrollCountdown(5);
+        let remaining = 5;
+        const countdownTimer = window.setInterval(() => {
+          remaining -= 1;
+          setScrollCountdown(remaining);
+          if (remaining <= 0) {
+            window.clearInterval(countdownTimer);
+            setScrollCountdown(null);
+            window.dispatchEvent(new CustomEvent('zawleeya:rsvp-confirmed'));
+          }
+        }, 1000);
       }
     } catch (e) { setMessage(e instanceof Error ? e.message : 'Konfirmasi gagal dikirim.'); }
     finally { setSaving(false); }
@@ -79,7 +90,7 @@ export const RSVPSection: React.FC = () => {
           <Users className="w-5 h-5 text-amber-800" />
           <div><p className="text-xs text-stone-500">Undangan untuk</p><p className="font-semibold text-stone-900">{invitation.name}</p><p className="text-xs text-stone-600">Kuota {invitation.quota} orang</p></div>
         </div>
-        {invitation.respondedAt ? <div className="text-center py-6 space-y-3"><CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto"/><h3 className="font-serif text-2xl text-stone-900">Konfirmasi Terkirim</h3><p className="text-sm text-stone-600">Status: <b>{invitation.attendance === 'hadir' ? 'Hadir' : 'Tidak Hadir'}</b></p><p className="text-xs text-stone-500">Terima kasih atas konfirmasinya.</p>{invitation.attendance === 'hadir' && <p className="mx-auto max-w-md rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">Scroll ke bawah, lalu scan barcode untuk mengabadikan momen saat acara berlangsung.</p>}</div> : <>
+        {invitation.respondedAt ? <div className="text-center py-6 space-y-3"><CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto"/><h3 className="font-serif text-2xl text-stone-900">Konfirmasi Terkirim</h3><p className="text-sm text-stone-600">Status: <b>{invitation.attendance === 'hadir' ? 'Hadir' : 'Tidak Hadir'}</b></p><p className="text-xs text-stone-500">Terima kasih atas konfirmasinya.</p>{invitation.attendance === 'hadir' && <div className="mx-auto max-w-md rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-amber-900"><p className="text-sm leading-relaxed">Scroll ke bawah untuk scan barcode dan mengabadikan momen saat acara berlangsung.</p>{scrollCountdown !== null && <div className="mt-3 flex flex-col items-center gap-1" aria-live="polite"><motion.div animate={{ y: [0, 7, 0] }} transition={{ duration: 0.85, repeat: Infinity, ease: 'easeInOut' }}><ArrowDown className="h-6 w-6 text-amber-700"/></motion.div><p className="text-xs font-semibold">Menuju Scan Barcode dalam <span className="tabular-nums">{scrollCountdown}</span> detik</p></div>}</div>}</div> : <>
           <div className="space-y-3"><h3 className="font-semibold text-stone-900 text-sm">Apakah Anda akan hadir?</h3><div className="grid grid-cols-2 gap-3">
             <button type="button" onClick={() => { setAttendance('hadir'); setMessage(''); }} className={`rounded-xl border px-4 py-4 text-sm font-semibold flex items-center justify-center gap-2 ${attendance === 'hadir' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-stone-700 border-stone-200 hover:border-emerald-500'}`}><CheckCircle2 className="w-4 h-4"/>Hadir</button>
             <button type="button" onClick={() => { setAttendance('tidak_hadir'); setMessage(''); }} className={`rounded-xl border px-4 py-4 text-sm font-semibold flex items-center justify-center gap-2 ${attendance === 'tidak_hadir' ? 'bg-stone-800 text-white border-stone-800' : 'bg-white text-stone-700 border-stone-200 hover:border-stone-500'}`}><XCircle className="w-4 h-4"/>Tidak Hadir</button>

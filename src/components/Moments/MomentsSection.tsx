@@ -78,7 +78,8 @@ export const MomentsSection: React.FC = () => {
       const node = sectionRef.current;
       if (!node) return;
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const targetTop = Math.max(0, window.scrollY + node.getBoundingClientRect().top - 18);
+      // Land slightly farther into the capture panel so its lower QR/help text is comfortably visible.
+      const targetTop = Math.max(0, window.scrollY + node.getBoundingClientRect().top + 92);
       if (reduceMotion) {
         window.scrollTo(0, targetTop);
       } else {
@@ -86,7 +87,7 @@ export const MomentsSection: React.FC = () => {
         // over a long page, while retaining a gentle ease-out finish.
         const startTop = window.scrollY;
         const distance = targetTop - startTop;
-        const duration = Math.min(720, Math.max(420, Math.abs(distance) * 0.32));
+        const duration = Math.min(900, Math.max(520, Math.abs(distance) * 0.24));
         const startTime = performance.now();
         const previousScrollBehavior = document.documentElement.style.scrollBehavior;
         document.documentElement.style.scrollBehavior = 'auto';
