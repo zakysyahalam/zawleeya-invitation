@@ -79,7 +79,7 @@ export const MomentsSection: React.FC = () => {
       if (!node) return;
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Land slightly farther into the capture panel so its lower QR/help text is comfortably visible.
-      const targetTop = Math.max(0, window.scrollY + node.getBoundingClientRect().top + 58);
+      const targetTop = Math.max(0, window.scrollY + node.getBoundingClientRect().top - 16);
       if (reduceMotion) {
         window.scrollTo(0, targetTop);
       } else {
