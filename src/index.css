@@ -142,3 +142,30 @@ body:has(.moments-gallery-scroll) {
 @media (prefers-reduced-motion: reduce) {
   .animate-invitation-flower { animation-duration: 4s; }
 }
+
+/* Video-background presentation is opt-in: the invitation's default theme is untouched. */
+.invitation-vbg-active main :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, small, strong, em, time, blockquote) {
+  -webkit-text-stroke: 0.38px rgba(255, 255, 255, 0.96);
+  paint-order: stroke fill;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72), 0 0 8px rgba(0, 0, 0, 0.42);
+}
+
+/* Give content cards a light smoked-glass treatment so the video remains visible. */
+.invitation-vbg-active main div[class*="rounded-"][class*="bg-"]:not([class*="bg-gradient"]),
+.invitation-vbg-active main article[class*="rounded-"][class*="bg-"],
+.invitation-vbg-active main aside[class*="rounded-"][class*="bg-"] {
+  background-color: rgba(25, 22, 20, 0.30) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.invitation-vbg-active main button,
+.invitation-vbg-active main a {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+}
+
+.invitation-vbg-active main > section[class*="bg-"] {
+  background-color: rgba(25, 22, 20, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}

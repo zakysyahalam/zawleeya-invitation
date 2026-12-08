@@ -83,15 +83,17 @@ export const HeroSection: React.FC = () => {
   return (
     <section className="relative min-h-[90vh] flex items-center justify-center text-center text-stone-100 overflow-hidden px-4 py-16">
       {/* Background Image with Contrast Scrim */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src={data.heroImage}
-          alt={`Lamaran ${data.groom.name} & ${data.bride.name}`}
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover brightness-[0.45] scale-100 transition-all duration-700"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-stone-950/60 via-stone-900/30 to-stone-950/90" />
-      </div>
+      {!data.backgroundVideoUrl?.trim() && (
+        <div className="absolute inset-0 z-0">
+          <img
+            src={data.heroImage}
+            alt={`Lamaran ${data.groom.name} & ${data.bride.name}`}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover brightness-[0.45] scale-100 transition-all duration-700"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-stone-950/60 via-stone-900/30 to-stone-950/90" />
+        </div>
+      )}
 
       {/* Content */}
       <div className="relative z-10 max-w-3xl mx-auto space-y-8 animate-in fade-in duration-700">
@@ -173,7 +175,7 @@ export const HeroSection: React.FC = () => {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('zawleeya:start-rsvp-auto-scroll'))}
-          className="pt-8 flex flex-col items-center justify-center text-stone-400 text-xs animate-bounce cursor-pointer"
+          className="w-full mx-auto pt-8 flex flex-col items-center justify-center text-center text-stone-400 text-xs animate-bounce cursor-pointer"
           aria-label="Mulai gulir otomatis ke Konfirmasi Kehadiran"
         >
           <span className="tracking-widest uppercase text-[10px]">Gulir ke bawah</span>

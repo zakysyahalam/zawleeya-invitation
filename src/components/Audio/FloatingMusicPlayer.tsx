@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useWedding } from '../../context/WeddingContext';
-import { Play, Pause, Volume2, VolumeX, Music, Disc3, ChevronDown, ChevronUp } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Music, Flower2, ChevronDown, ChevronUp } from 'lucide-react';
 
 export const FloatingMusicPlayer: React.FC = () => {
   const { isAudioPlaying, toggleAudio, audioVolume, setAudioVolume, currentSongInfo, isCoverOpen } = useWedding();
@@ -97,7 +97,7 @@ export const FloatingMusicPlayer: React.FC = () => {
         >
           {isAudioPlaying ? (
             <div className="relative flex items-center justify-center">
-              <Disc3 className="w-7 h-7 text-white animate-spin-slow" />
+              <Flower2 className="w-7 h-7 text-white animate-spin-slow" strokeWidth={1.8} />
               <Pause className="w-3.5 h-3.5 text-amber-200 absolute opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           ) : (
