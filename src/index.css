@@ -227,3 +227,24 @@ body:has(.moments-gallery-scroll) {
 .invitation-vbg-active main :is(button, a)[class*="bg-stone-100"]:hover {
   background: rgba(8, 8, 8, 0.82) !important;
 }
+
+
+/* VBG RSVP message field: dark translucent surface with a clear white prompt. */
+.invitation-vbg-active main textarea#guest-message {
+  background: rgba(15, 15, 15, 0.72) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  caret-color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+.invitation-vbg-active main textarea#guest-message::placeholder {
+  color: rgba(255, 255, 255, 0.92) !important;
+  opacity: 1;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.92);
+}
+.invitation-vbg-active main textarea#guest-message:focus {
+  border-color: rgba(253, 224, 71, 0.85) !important;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.22);
+}
