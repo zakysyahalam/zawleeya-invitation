@@ -38,7 +38,7 @@ export const GuestView: React.FC = () => {
         startDelay.current = null;
         const from = window.scrollY;
         const to = Math.max(0, target.getBoundingClientRect().top + window.scrollY);
-        const duration = 40_000;
+        const duration = 50_000;
         const startedAt = performance.now();
         previousScrollBehavior.current = document.documentElement.style.scrollBehavior;
         document.documentElement.style.scrollBehavior = 'auto';
@@ -73,7 +73,7 @@ export const GuestView: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-transparent selection:bg-amber-200 selection:text-amber-900">
+    <div className={`relative min-h-screen bg-transparent selection:bg-amber-200 selection:text-amber-900 ${data.backgroundVideoUrl?.trim() ? 'has-video-background' : ''}`}>
       {data.backgroundVideoUrl?.trim() && (
         <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
           <video
@@ -87,7 +87,6 @@ export const GuestView: React.FC = () => {
             className="absolute inset-0 h-full w-full object-cover"
             onError={(event) => { event.currentTarget.style.display = 'none'; }}
           />
-          <div className="absolute inset-0 bg-stone-950/35" />
         </div>
       )}
       {!isCoverOpen && <CoverEnvelope />}

@@ -142,3 +142,34 @@ body:has(.moments-gallery-scroll) {
 @media (prefers-reduced-motion: reduce) {
   .animate-invitation-flower { animation-duration: 4s; }
 }
+
+
+/* Video-background invitation presentation: keep the moving footage visible. */
+.has-video-background main > section,
+.has-video-background main > footer {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
+.has-video-background main section div[class*="bg-white"],
+.has-video-background main section div[class*="bg-stone-50"],
+.has-video-background main section div[class*="bg-stone-100"],
+.has-video-background main section div[class*="bg-amber-50"],
+.has-video-background main section div[class*="bg-amber-100"],
+.has-video-background main section article[class*="bg-white"],
+.has-video-background main section article[class*="bg-stone-50"],
+.has-video-background main section article[class*="bg-stone-100"] {
+  background-color: transparent !important;
+  --tw-backdrop-blur: ;
+}
+.has-video-background main :where(h1,h2,h3,h4,h5,p,span,label,li,a,time,strong,em,blockquote) {
+  -webkit-text-stroke: .35px rgba(0, 0, 0, .62);
+  paint-order: stroke fill;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .78), 0 0 1px rgba(255, 255, 255, .42);
+}
+.has-video-background main button,
+.has-video-background main input,
+.has-video-background main textarea,
+.has-video-background main select {
+  -webkit-text-stroke: 0;
+}
