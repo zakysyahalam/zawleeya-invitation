@@ -37,7 +37,7 @@ export const CoupleSection: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-stretch">
         {/* Groom Card */}
         <motion.div initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.18 }} transition={{ duration: 1.2, delay: 0.075, ease: [0.22, 1, 0.36, 1] }} whileHover={{ y: -5 }} className="p-8 rounded-2xl bg-white border border-stone-200 shadow-sm hover:shadow-md transition-shadow flex flex-col items-center text-center space-y-5">
-          <div className="w-44 h-44 rounded-full overflow-hidden border-4 border-amber-100 shadow-inner">
+          <div className="w-44 h-44 rounded-full overflow-hidden border border-stone-200 shadow-md ring-1 ring-black/5">
             <img
               src={data.groom.photoUrl}
               alt={data.groom.name}
@@ -83,7 +83,7 @@ export const CoupleSection: React.FC = () => {
 
         {/* Bride Card */}
         <motion.div initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.18 }} transition={{ duration: 1.2, delay: 0.27, ease: [0.22, 1, 0.36, 1] }} whileHover={{ y: -5 }} className="p-8 rounded-2xl bg-white border border-stone-200 shadow-sm hover:shadow-md transition-shadow flex flex-col items-center text-center space-y-5">
-          <div className="w-44 h-44 rounded-full overflow-hidden border-4 border-amber-100 shadow-inner">
+          <div className="w-44 h-44 rounded-full overflow-hidden border border-stone-200 shadow-md ring-1 ring-black/5">
             <img
               src={data.bride.photoUrl}
               alt={data.bride.name}
