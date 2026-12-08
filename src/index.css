@@ -95,3 +95,29 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .moments-rsvp-focus > div { animation: none !important; }
 }
+
+/* A small flower spinner is shown independently inside each gallery photo until it loads. */
+@keyframes moment-flower-rotate {
+  from { transform: rotate(0deg) scale(.92); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  to { transform: rotate(360deg) scale(.92); }
+}
+.moment-flower-loader {
+  background: rgba(248, 245, 238, .82);
+  pointer-events: none;
+}
+.moment-flower-spin {
+  display: inline-block;
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(120, 90, 45, .16));
+  animation: moment-flower-rotate 1.8s ease-in-out infinite;
+}
+.moments-gallery-scroll {
+  overflow-y: auto !important;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moment-flower-spin { animation-duration: 4s; }
+}

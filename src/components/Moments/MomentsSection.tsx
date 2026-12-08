@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
+import { MomentsAlert } from './MomentsAlert';
 
 export const MomentsSection: React.FC = () => {
   // '+' is used inside readable invitation tokens; URLSearchParams decodes it as a space.
@@ -9,7 +10,8 @@ export const MomentsSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [pendingRsvpScroll, setPendingRsvpScroll] = useState(false);
-  const [captureAccess, setCaptureAccess] = useState<{ eligible: boolean; enabled: boolean; startAt?: string | null; endAt?: string | null } | null>(null);
+  const [captureAccess, setCaptureAccess] = useState<{ valid: boolean; eligible: boolean; enabled: boolean; startAt?: string | null; endAt?: string | null } | null>(null);
+  const [alertMessage, setAlertMessage] = useState('');
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
   const startMs = captureAccess?.startAt ? new Date(captureAccess.startAt).getTime() : NaN;
@@ -19,7 +21,13 @@ export const MomentsSection: React.FC = () => {
   const left = Math.max(0, targetMs - now);
   const countdown = `${Math.floor(left / 86400000)} hari ${Math.floor(left % 86400000 / 3600000)} jam ${Math.floor(left % 3600000 / 60000)} menit ${Math.floor(left % 60000 / 1000)} detik`;
   const gateMessage = phase === 'before' ? 'Silakan menunggu sampai countdown selesai untuk mulai mengabadikan momen.' : 'Periode pengambilan foto telah berakhir.';
-  const gatedClick = (event: React.MouseEvent<HTMLAnchorElement>) => { if (phase !== 'open') { event.preventDefault(); window.alert(gateMessage); } };
+  const gatedClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (!captureAccess) { setAlertMessage('Status undangan sedang diperiksa. Silakan coba kembali sebentar lagi.'); return; }
+    if (!captureAccess.eligible) { setAlertMessage('Pengambilan foto hanya bisa dilakukan oleh tamu yang telah mengonfirmasi kehadiran.'); return; }
+    if (phase !== 'open') { setAlertMessage(gateMessage); return; }
+    window.location.href = `/moments/capture?invite=${encodeURIComponent(token)}&returnTo=${encodeURIComponent(returnTo)}`;
+  };
   useEffect(() => {
     if (!token) return;
     let active = true;
@@ -35,6 +43,7 @@ export const MomentsSection: React.FC = () => {
         const result = await response.json();
         if (!active || !response.ok) return;
         setCaptureAccess({
+          valid: !!result.valid,
           eligible: !!result.eligible,
           enabled: !!result.enabled,
           startAt: result.startAt || null,
@@ -114,7 +123,7 @@ export const MomentsSection: React.FC = () => {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  if (!token || !captureAccess?.eligible) return null;
+  if (!token || !captureAccess?.valid) return null;
   return <section ref={sectionRef} className={`moments-feature px-4 py-10 sm:px-6 sm:py-12 ${visible ? 'is-visible' : ''}`}>
     <div className="mx-auto max-w-3xl rounded-3xl border border-amber-100 bg-[#fbf8f1] p-5 text-center shadow-sm sm:p-7">
       <p className="moments-feature-kicker text-xs font-semibold uppercase tracking-[.22em] text-amber-800">The memories we make</p>
@@ -125,7 +134,8 @@ export const MomentsSection: React.FC = () => {
         <a href={`/moments?returnTo=${encodeURIComponent(returnTo)}`} className="inline-flex rounded-full border border-stone-300 px-6 py-3 text-sm font-semibold text-stone-900 transition hover:bg-stone-100">View All Moments</a>
       </div>
       {<div className={`mx-auto mt-4 max-w-xl rounded-2xl border p-3 ${phase === 'open' ? 'border-emerald-200 bg-emerald-50/70' : 'border-amber-200 bg-white/80'}`}><p className={`text-xs font-semibold uppercase tracking-widest ${phase === 'open' ? 'text-emerald-800' : 'text-amber-800'}`}>{phase === 'before' ? 'Capture begins in' : phase === 'open' ? 'Time remaining to share your photos' : 'Capture period has ended'}</p><p className="mt-1 font-serif text-xl text-stone-900">{phase === 'after' ? 'Thank you for sharing your memories' : countdown}</p><p className="mt-1 text-xs text-stone-500">{phase === 'before' ? `Dimulai ${new Date(startMs).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}` : `Batas terakhir upload ${Number.isFinite(endMs) ? new Date(endMs).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) : ''}`}</p></div>}
-      {qr && <div className="moments-feature-qr mx-auto mt-4 flex w-full flex-col items-center justify-center"><div className="rounded-2xl bg-white p-3 shadow-sm"><img src={qr} alt="QR Code Photo Capture" className={`h-48 w-48 transition-all ${phase !== 'open' ? 'blur-md' : ''}`}/></div><p className="mt-2 text-center text-xs text-stone-500">{phase === 'open' ? 'Scan untuk membuka kamera dan mengabadikan momen' : 'QR Code akan dapat digunakan saat periode Capture Moments dibuka'}</p></div>}
+      {qr && captureAccess.eligible && <div className="moments-feature-qr mx-auto mt-4 flex w-full flex-col items-center justify-center"><div className="rounded-2xl bg-white p-3 shadow-sm"><img src={qr} alt="QR Code Photo Capture" className={`h-48 w-48 transition-all ${phase !== 'open' ? 'blur-md' : ''}`}/></div><p className="mt-2 text-center text-xs text-stone-500">{phase === 'open' ? 'Scan QR Code untuk membuka kamera dan mengabadikan momen' : 'QR Code akan dapat digunakan saat periode Capture Moments dibuka'}</p></div>}
     </div>
+    {alertMessage && <MomentsAlert message={alertMessage} onClose={() => setAlertMessage('')} title={!captureAccess ? 'Memeriksa Undangan' : !captureAccess.eligible ? 'Khusus Tamu yang Hadir' : 'Pengambilan Foto Belum Tersedia'} />}
   </section>;
 };
