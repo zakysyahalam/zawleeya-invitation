@@ -79,7 +79,7 @@ export const MomentsSection: React.FC = () => {
       if (!node) return;
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Land slightly farther into the capture panel so its lower QR/help text is comfortably visible.
-      const targetTop = Math.max(0, window.scrollY + node.getBoundingClientRect().top + 92);
+      const targetTop = Math.max(0, window.scrollY + node.getBoundingClientRect().top + 58);
       if (reduceMotion) {
         window.scrollTo(0, targetTop);
       } else {
@@ -115,17 +115,17 @@ export const MomentsSection: React.FC = () => {
     return () => observer.disconnect();
   }, []);
   if (!token || !captureAccess?.eligible) return null;
-  return <section ref={sectionRef} className={`moments-feature px-4 py-16 sm:px-6 ${visible ? 'is-visible' : ''}`}>
-    <div className="mx-auto max-w-3xl rounded-3xl border border-amber-100 bg-[#fbf8f1] p-7 text-center shadow-sm sm:p-10">
+  return <section ref={sectionRef} className={`moments-feature px-4 py-10 sm:px-6 sm:py-12 ${visible ? 'is-visible' : ''}`}>
+    <div className="mx-auto max-w-3xl rounded-3xl border border-amber-100 bg-[#fbf8f1] p-5 text-center shadow-sm sm:p-7">
       <p className="moments-feature-kicker text-xs font-semibold uppercase tracking-[.22em] text-amber-800">The memories we make</p>
-      <h2 className="moments-feature-title mt-3 font-serif text-3xl text-stone-900">Capture Our Special Moments</h2>
-      <p className="moments-feature-copy mx-auto mt-3 max-w-xl text-sm leading-relaxed text-stone-600">Mari abadikan kebahagiaan hari istimewa ini. Setiap senyum dan cerita akan menjadi kenangan yang kita simpan bersama.</p>
-      <div className="moments-feature-actions mt-7 flex flex-wrap items-center justify-center gap-3">
+      <h2 className="moments-feature-title mt-2 font-serif text-3xl text-stone-900">Capture Our Special Moments</h2>
+      <p className="moments-feature-copy mx-auto mt-2 max-w-xl text-sm leading-relaxed text-stone-600">Mari abadikan kebahagiaan hari istimewa ini. Setiap senyum dan cerita akan menjadi kenangan yang kita simpan bersama.</p>
+      <div className="moments-feature-actions mt-5 flex flex-wrap items-center justify-center gap-3">
         {token && <a onClick={gatedClick} href={`/moments/capture?invite=${encodeURIComponent(token)}&returnTo=${encodeURIComponent(returnTo)}`} className="inline-flex rounded-full bg-stone-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-stone-700">Take a Photo</a>}
         <a href={`/moments?returnTo=${encodeURIComponent(returnTo)}`} className="inline-flex rounded-full border border-stone-300 px-6 py-3 text-sm font-semibold text-stone-900 transition hover:bg-stone-100">View All Moments</a>
       </div>
-      {<div className={`mx-auto mt-6 max-w-xl rounded-2xl border p-4 ${phase === 'open' ? 'border-emerald-200 bg-emerald-50/70' : 'border-amber-200 bg-white/80'}`}><p className={`text-xs font-semibold uppercase tracking-widest ${phase === 'open' ? 'text-emerald-800' : 'text-amber-800'}`}>{phase === 'before' ? 'Capture begins in' : phase === 'open' ? 'Time remaining to share your photos' : 'Capture period has ended'}</p><p className="mt-2 font-serif text-2xl text-stone-900">{phase === 'after' ? 'Thank you for sharing your memories' : countdown}</p><p className="mt-2 text-xs text-stone-500">{phase === 'before' ? `Dimulai ${new Date(startMs).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}` : `Batas terakhir upload ${Number.isFinite(endMs) ? new Date(endMs).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) : ''}`}</p></div>}
-      {qr && <div className="moments-feature-qr mx-auto mt-7 flex w-full flex-col items-center justify-center"><div className="rounded-2xl bg-white p-4 shadow-sm"><img src={qr} alt="QR Code Photo Capture" className={`h-56 w-56 transition-all ${phase !== 'open' ? 'blur-md' : ''}`}/></div><p className="mt-3 text-center text-xs text-stone-500">{phase === 'open' ? 'Scan untuk membuka kamera dan mengabadikan momen' : 'QR Code akan dapat digunakan saat periode Capture Moments dibuka'}</p></div>}
+      {<div className={`mx-auto mt-4 max-w-xl rounded-2xl border p-3 ${phase === 'open' ? 'border-emerald-200 bg-emerald-50/70' : 'border-amber-200 bg-white/80'}`}><p className={`text-xs font-semibold uppercase tracking-widest ${phase === 'open' ? 'text-emerald-800' : 'text-amber-800'}`}>{phase === 'before' ? 'Capture begins in' : phase === 'open' ? 'Time remaining to share your photos' : 'Capture period has ended'}</p><p className="mt-1 font-serif text-xl text-stone-900">{phase === 'after' ? 'Thank you for sharing your memories' : countdown}</p><p className="mt-1 text-xs text-stone-500">{phase === 'before' ? `Dimulai ${new Date(startMs).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}` : `Batas terakhir upload ${Number.isFinite(endMs) ? new Date(endMs).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) : ''}`}</p></div>}
+      {qr && <div className="moments-feature-qr mx-auto mt-4 flex w-full flex-col items-center justify-center"><div className="rounded-2xl bg-white p-3 shadow-sm"><img src={qr} alt="QR Code Photo Capture" className={`h-48 w-48 transition-all ${phase !== 'open' ? 'blur-md' : ''}`}/></div><p className="mt-2 text-center text-xs text-stone-500">{phase === 'open' ? 'Scan untuk membuka kamera dan mengabadikan momen' : 'QR Code akan dapat digunakan saat periode Capture Moments dibuka'}</p></div>}
     </div>
   </section>;
 };
