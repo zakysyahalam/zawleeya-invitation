@@ -77,11 +77,32 @@ export const MomentsSection: React.FC = () => {
     const timer = window.setTimeout(() => {
       const node = sectionRef.current;
       if (!node) return;
-      node.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targetTop = Math.max(0, window.scrollY + node.getBoundingClientRect().top - 18);
+      if (reduceMotion) {
+        window.scrollTo(0, targetTop);
+      } else {
+        // A short, controlled scroll feels much more responsive than native smooth scrolling
+        // over a long page, while retaining a gentle ease-out finish.
+        const startTop = window.scrollY;
+        const distance = targetTop - startTop;
+        const duration = Math.min(720, Math.max(420, Math.abs(distance) * 0.32));
+        const startTime = performance.now();
+        const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        const animateScroll = (now: number) => {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          window.scrollTo(0, startTop + distance * eased);
+          if (progress < 1) window.requestAnimationFrame(animateScroll);
+          else document.documentElement.style.scrollBehavior = previousScrollBehavior;
+        };
+        window.requestAnimationFrame(animateScroll);
+      }
       node.classList.add('moments-rsvp-focus');
-      window.setTimeout(() => node.classList.remove('moments-rsvp-focus'), 1900);
+      window.setTimeout(() => node.classList.remove('moments-rsvp-focus'), 1500);
       setPendingRsvpScroll(false);
-    }, 350);
+    }, 100);
     return () => window.clearTimeout(timer);
   }, [pendingRsvpScroll, captureAccess?.eligible]);
   useEffect(() => {
