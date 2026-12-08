@@ -13,7 +13,7 @@ export const EventSchedule: React.FC = () => {
       <div className="max-w-5xl mx-auto space-y-14">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }} className="text-center max-w-xl mx-auto space-y-3">
-          <p className="text-xs uppercase tracking-[0.25em] text-amber-800 font-semibold">
+          <p className="text-xs uppercase tracking-[0.25em] text-yellow-800 font-semibold">
             Waktu &amp; Lokasi Acara
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
@@ -28,25 +28,25 @@ export const EventSchedule: React.FC = () => {
         <div className="max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.16 }} transition={{ duration: 1.125, ease: [0.22, 1, 0.36, 1] }} className="bg-white rounded-2xl p-8 border border-stone-200 shadow-sm flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-50 text-amber-800 text-xs font-semibold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-yellow-50 text-yellow-800 text-xs font-semibold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5 text-yellow-600" />
                 <span>Lamaran</span>
               </div>
               <h3 className="font-serif text-2xl font-bold text-stone-900">{data.events.akad.title}</h3>
               <div className="space-y-3 text-sm text-stone-700">
-                <div className="flex items-start gap-3"><Calendar className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" /><p className="font-medium">{data.events.akad.date}</p></div>
-                <div className="flex items-start gap-3"><Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" /><p className="font-medium">{data.events.akad.time}</p></div>
-                <div className="flex items-start gap-3"><MapPin className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" /><div><p className="font-semibold text-stone-900">{data.events.akad.venue}</p><p className="text-xs text-stone-500 mt-0.5">{data.events.akad.address}</p></div></div>
+                <div className="flex items-start gap-3"><Calendar className="w-4 h-4 text-yellow-700 shrink-0 mt-0.5" /><p className="font-medium">{data.events.akad.date}</p></div>
+                <div className="flex items-start gap-3"><Clock className="w-4 h-4 text-yellow-700 shrink-0 mt-0.5" /><p className="font-medium">{data.events.akad.time}</p></div>
+                <div className="flex items-start gap-3"><MapPin className="w-4 h-4 text-yellow-700 shrink-0 mt-0.5" /><div><p className="font-semibold text-stone-900">{data.events.akad.venue}</p><p className="text-xs text-stone-500 mt-0.5">{data.events.akad.address}</p></div></div>
               </div>
             </div>
-            <div className="pt-4 border-t border-stone-100"><a href={data.events.akad.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium transition-colors"><MapPin className="w-3.5 h-3.5 text-amber-400"/><span>Buka Petunjuk Lokasi (Google Maps)</span><ExternalLink className="w-3 h-3 text-stone-400"/></a></div>
+            <div className="pt-4 border-t border-stone-100"><a href={data.events.akad.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium transition-colors"><MapPin className="w-3.5 h-3.5 text-yellow-400"/><span>Buka Petunjuk Lokasi (Google Maps)</span><ExternalLink className="w-3 h-3 text-stone-400"/></a></div>
           </motion.div>
         </div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.14 }} transition={{ duration: 1.125, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-5">
-          <div className="text-center"><p className="text-xs uppercase tracking-[0.2em] text-amber-800 font-semibold">Susunan Acara</p><h3 className="font-serif text-2xl font-bold text-stone-900 mt-1">Rundown Lamaran</h3></div>
+          <div className="text-center"><p className="text-xs uppercase tracking-[0.2em] text-yellow-800 font-semibold">Susunan Acara</p><h3 className="font-serif text-2xl font-bold text-stone-900 mt-1">Rundown Lamaran</h3></div>
           <div className="max-w-3xl mx-auto divide-y divide-stone-100">
-            {(data.rundown || []).filter(item => item.time?.trim() || item.activity?.trim()).map((item, index) => <div key={item.id || index} className="flex flex-col sm:flex-row gap-1 sm:gap-4 py-3 text-sm"><span className="sm:w-32 shrink-0 font-semibold text-amber-800 tabular-nums">{item.time}</span><span className="text-stone-700">{item.activity}</span></div>)}
+            {(data.rundown || []).filter(item => item.time?.trim() || item.activity?.trim()).map((item, index) => <div key={item.id || index} className="flex flex-col sm:flex-row gap-1 sm:gap-4 py-3 text-sm"><span className="sm:w-32 shrink-0 font-semibold text-yellow-800 tabular-nums">{item.time}</span><span className="text-stone-700">{item.activity}</span></div>)}
             {!(data.rundown || []).length && <p className="py-3 text-center text-sm text-stone-500">Susunan acara akan segera diperbarui.</p>}
           </div>
         </motion.div>
@@ -55,7 +55,7 @@ export const EventSchedule: React.FC = () => {
         {(data.dressCode?.description?.trim() || data.dressCode?.colors?.length) && (
           <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.15 }} transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }} className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4 text-left">
-              <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 shrink-0">
+              <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-800 shrink-0">
                 <Shirt className="w-6 h-6" />
               </div>
               <div>
@@ -98,7 +98,7 @@ export const EventSchedule: React.FC = () => {
                   <motion.button type="button" key={`${photo.url}-${index}`} onClick={() => setActivePhoto(photo)} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.1 }} transition={{ duration: 0.9, delay: Math.min(index * 0.06, 0.3), ease: [0.22, 1, 0.36, 1] }} whileHover={{ y: -4 }} className="group relative overflow-hidden rounded-2xl cursor-pointer bg-stone-200 border border-stone-200 shadow-sm hover:shadow-md transition-all text-left h-64 sm:h-56 lg:h-[222px]">
                     <img src={photo.url} alt={photo.caption || photo.title} referrerPolicy="no-referrer" className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end text-white">
-                      <div className="flex items-center justify-between"><p className="text-xs font-serif italic truncate pr-2">{photo.caption || photo.title}</p><Maximize2 className="w-4 h-4 text-amber-300 shrink-0" /></div>
+                      <div className="flex items-center justify-between"><p className="text-xs font-serif italic truncate pr-2">{photo.caption || photo.title}</p><Maximize2 className="w-4 h-4 text-yellow-300 shrink-0" /></div>
                     </div>
                   </motion.button>
                 ))}

@@ -20,10 +20,10 @@ export const DigitalGiftSection: React.FC = () => {
       <div className="max-w-4xl mx-auto space-y-12">
         {/* Header */}
         <div className="text-center max-w-xl mx-auto space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-800">
+          <div className="w-12 h-12 mx-auto rounded-full bg-yellow-100 border border-yellow-200 flex items-center justify-center text-yellow-800">
             <Gift className="w-6 h-6" />
           </div>
-          <p className="text-xs uppercase tracking-[0.25em] text-amber-800 font-semibold">
+          <p className="text-xs uppercase tracking-[0.25em] text-yellow-800 font-semibold">
             Tanda Kasih
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
@@ -44,13 +44,13 @@ export const DigitalGiftSection: React.FC = () => {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CreditCard className="w-5 h-5 text-amber-700" />
+                    <CreditCard className="w-5 h-5 text-yellow-700" />
                     <span className="font-semibold text-sm text-stone-800">{gift.bankName}</span>
                   </div>
                   {gift.qrisUrl && (
                     <button
                       onClick={() => setActiveQrisUrl(gift.qrisUrl || null)}
-                      className="inline-flex items-center gap-1 text-xs text-amber-700 hover:text-amber-800 font-medium cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-yellow-700 hover:text-yellow-800 font-medium cursor-pointer"
                       title="Lihat Kode QRIS"
                     >
                       <QrCode className="w-4 h-4" />
@@ -88,7 +88,7 @@ export const DigitalGiftSection: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Copy className="w-4 h-4 text-amber-300" />
+                      <Copy className="w-4 h-4 text-yellow-300" />
                       <span>Salin Nomor Rekening</span>
                     </>
                   )}
@@ -106,9 +106,9 @@ export const DigitalGiftSection: React.FC = () => {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs text-stone-600 hover:text-amber-800 underline decoration-dotted underline-offset-4 transition-colors"
+            className="inline-flex items-center gap-2 text-xs text-stone-600 hover:text-yellow-800 underline decoration-dotted underline-offset-4 transition-colors"
           >
-            <MessageSquareHeart className="w-4 h-4 text-amber-600" />
+            <MessageSquareHeart className="w-4 h-4 text-yellow-600" />
             <span>Konfirmasi Kiriman Hadiah via WhatsApp</span>
           </a>
         </div>

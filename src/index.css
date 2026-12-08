@@ -85,9 +85,9 @@ html {
 
 
 @keyframes moments-rsvp-highlight {
-  0% { box-shadow: 0 0 0 0 rgba(180, 120, 35, 0); }
-  35% { box-shadow: 0 0 0 8px rgba(180, 120, 35, .16); }
-  100% { box-shadow: 0 0 0 0 rgba(180, 120, 35, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
+  35% { box-shadow: 0 0 0 8px rgba(234, 179, 8, .18); }
+  100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
 }
 .moments-rsvp-focus > div {
   animation: moments-rsvp-highlight 1.6s ease-out both;
@@ -150,7 +150,7 @@ body:has(.moments-gallery-scroll) {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72), 0 0 8px rgba(0, 0, 0, 0.42);
 }
 
-/* High-contrast VBG palette: dark/neutral text becomes white; orange/amber becomes yellow. */
+/* High-contrast VBG palette: dark/neutral text becomes white; yellow/yellow becomes yellow. */
 .invitation-vbg-active :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, small, strong, em, time, blockquote, button, div)[class~="text-black"],
 .invitation-vbg-active :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, small, strong, em, time, blockquote, button, div)[class*="text-gray-"],
 .invitation-vbg-active :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, small, strong, em, time, blockquote, button, div)[class*="text-slate-"],
@@ -160,8 +160,8 @@ body:has(.moments-gallery-scroll) {
   color: #ffffff !important;
 }
 
-.invitation-vbg-active :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, small, strong, em, time, blockquote, button, div)[class*="text-orange-"],
-.invitation-vbg-active :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, small, strong, em, time, blockquote, button, div)[class*="text-amber-"] {
+.invitation-vbg-active :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, small, strong, em, time, blockquote, button, div)[class*="text-yellow-"],
+.invitation-vbg-active :is(h1, h2, h3, h4, h5, h6, p, span, a, li, label, small, strong, em, time, blockquote, button, div)[class*="text-yellow-"] {
   color: #fde047 !important;
 }
 

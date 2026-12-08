@@ -11,7 +11,7 @@ type AuthState = { loading: boolean; authenticated: boolean; email: string | nul
 const MasterLogin: React.FC<{ error: string | null }> = ({ error }) => (
   <div className="min-h-screen bg-stone-100 flex items-center justify-center p-5">
     <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-stone-200 p-8 text-center">
-      <div className="mx-auto mb-5 w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-700"><ShieldCheck className="w-7 h-7" /></div>
+      <div className="mx-auto mb-5 w-14 h-14 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-700"><ShieldCheck className="w-7 h-7" /></div>
       <h1 className="font-serif text-2xl text-stone-900">Master Dashboard</h1>
       <p className="mt-2 text-sm text-stone-600">Login dengan akun Google yang terdaftar pada whitelist Master.</p>
       {error && <div className="mt-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm flex gap-2 text-left"><AlertTriangle className="w-5 h-5 shrink-0" />{error === 'not-whitelisted' ? 'Email Google ini belum diizinkan sebagai Master. Hubungi administrator.' : 'Login Google gagal atau dibatalkan. Silakan coba lagi.'}</div>}
@@ -23,11 +23,11 @@ const MasterLogin: React.FC<{ error: string | null }> = ({ error }) => (
 const LoginChoice: React.FC = () => (
   <div className="min-h-screen bg-stone-100 flex items-center justify-center p-5">
     <div className="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-stone-200 p-8 sm:p-10 text-center">
-      <div className="mx-auto mb-5 w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-amber-700"><ShieldCheck className="w-7 h-7" /></div>
+      <div className="mx-auto mb-5 w-14 h-14 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-700"><ShieldCheck className="w-7 h-7" /></div>
       <h1 className="font-serif text-3xl text-stone-900 mt-2">Selamat Datang</h1>
       <p className="mt-3 text-sm text-stone-600">Pilih cara masuk untuk melihat atau mengelola undangan.</p>
       <div className="grid gap-3 mt-7">
-        <a href="/?mode=guest" className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3.5 text-white text-sm font-semibold hover:bg-amber-500"><Eye className="w-4 h-4" /> Guest View Mode — Lihat Undangan</a>
+        <a href="/?mode=guest" className="inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-600 px-4 py-3.5 text-white text-sm font-semibold hover:bg-yellow-500"><Eye className="w-4 h-4" /> Guest View Mode — Lihat Undangan</a>
         <a href="/?mode=master" className="inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-3.5 text-white text-sm font-semibold hover:bg-stone-800"><LogIn className="w-4 h-4" /> Master Login</a>
       </div>
     </div>

@@ -11,14 +11,14 @@ export const CoupleSection: React.FC = () => {
       {/* Holy Verse / Quote */}
       <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.25 }} transition={{ duration: 1.125, ease: [0.22, 1, 0.36, 1] }} className="max-w-2xl mx-auto text-center space-y-4">
         <div className="flex items-center justify-center gap-3">
-          <div className="h-[1px] w-12 bg-amber-300" />
-          <Heart className="w-4 h-4 text-amber-600 fill-amber-100" />
-          <div className="h-[1px] w-12 bg-amber-300" />
+          <div className="h-[1px] w-12 bg-yellow-300" />
+          <Heart className="w-4 h-4 text-yellow-600 fill-yellow-100" />
+          <div className="h-[1px] w-12 bg-yellow-300" />
         </div>
         <blockquote className="font-serif text-lg sm:text-xl text-stone-700 italic leading-relaxed">
           "{data.quote}"
         </blockquote>
-        <p className="text-xs uppercase tracking-widest text-amber-800 font-semibold">
+        <p className="text-xs uppercase tracking-widest text-yellow-800 font-semibold">
           {data.quoteSource}
         </p>
       </motion.div>
@@ -50,7 +50,7 @@ export const CoupleSection: React.FC = () => {
             <h3 className="font-serif text-2xl font-bold text-stone-900">
               {data.groom.name}
             </h3>
-            <p className="text-xs text-amber-700 font-medium tracking-wide">
+            <p className="text-xs text-yellow-700 font-medium tracking-wide">
               — {data.groom.nickname} —
             </p>
           </div>
@@ -96,7 +96,7 @@ export const CoupleSection: React.FC = () => {
             <h3 className="font-serif text-2xl font-bold text-stone-900">
               {data.bride.name}
             </h3>
-            <p className="text-xs text-amber-700 font-medium tracking-wide">
+            <p className="text-xs text-yellow-700 font-medium tracking-wide">
               — {data.bride.nickname} —
             </p>
           </div>

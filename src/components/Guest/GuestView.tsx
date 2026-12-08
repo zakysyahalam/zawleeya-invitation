@@ -73,7 +73,7 @@ export const GuestView: React.FC = () => {
   }, []);
 
   return (
-    <div className={`relative min-h-screen bg-transparent selection:bg-amber-200 selection:text-amber-900 ${data.backgroundVideoUrl?.trim() ? 'invitation-vbg-active' : ''}`}>
+    <div className={`relative min-h-screen bg-transparent selection:bg-yellow-200 selection:text-yellow-900 ${data.backgroundVideoUrl?.trim() ? 'invitation-vbg-active' : ''}`}>
       {data.backgroundVideoUrl?.trim() && (
         <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
           <video

@@ -9,11 +9,11 @@ export const FooterSection: React.FC = () => {
   return (
     <footer className="py-16 px-4 sm:px-6 bg-stone-900 text-stone-300 text-center space-y-6">
       <motion.div initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.25 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="max-w-xl mx-auto space-y-4">
-        <div className="flex items-center justify-center gap-2 text-amber-400">
-          <Heart className="w-4 h-4 fill-amber-400" />
+        <div className="flex items-center justify-center gap-2 text-yellow-400">
+          <Heart className="w-4 h-4 fill-yellow-400" />
         </div>
 
-        <h3 className="font-serif text-2xl sm:text-3xl text-amber-100 font-semibold">
+        <h3 className="font-serif text-2xl sm:text-3xl text-yellow-100 font-semibold">
           {data.groom.nickname} &amp; {data.bride.nickname}
         </h3>
 
@@ -21,7 +21,7 @@ export const FooterSection: React.FC = () => {
           Ungkapan terima kasih yang tulus dari kami dan kedua keluarga besar atas kehadiran serta doa restu yang diberikan.
         </p>
 
-        <p className="font-serif text-sm text-amber-200/80 italic">
+        <p className="font-serif text-sm text-yellow-200/80 italic">
           Wassalamu'alaikum Warahmatullahi Wabarakatuh
         </p>
       </motion.div>
@@ -31,7 +31,7 @@ export const FooterSection: React.FC = () => {
 
         <button
           onClick={() => setMode('master')}
-          className="inline-flex items-center gap-1.5 text-stone-400 hover:text-amber-300 transition-colors"
+          className="inline-flex items-center gap-1.5 text-stone-400 hover:text-yellow-300 transition-colors"
         >
           <Settings className="w-3.5 h-3.5" />
           <span>Buka Panel Master (Pengelola Undangan)</span>

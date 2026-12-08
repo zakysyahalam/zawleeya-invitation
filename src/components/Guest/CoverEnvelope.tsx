@@ -35,21 +35,21 @@ export const CoverEnvelope: React.FC = () => {
       </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center text-center">
-        <div className="mb-7 flex items-center gap-4 text-amber-200/80">
-          <span className="h-px w-12 bg-gradient-to-r from-transparent to-amber-200/80" />
+        <div className="mb-7 flex items-center gap-4 text-yellow-200/80">
+          <span className="h-px w-12 bg-gradient-to-r from-transparent to-yellow-200/80" />
           <Heart className="h-4 w-4" strokeWidth={1.4} />
-          <span className="h-px w-12 bg-gradient-to-l from-transparent to-amber-200/80" />
+          <span className="h-px w-12 bg-gradient-to-l from-transparent to-yellow-200/80" />
         </div>
 
-        <p className="text-[10px] font-medium uppercase tracking-[0.42em] text-amber-100/85 sm:text-xs">
+        <p className="text-[10px] font-medium uppercase tracking-[0.42em] text-yellow-100/85 sm:text-xs">
           The Engagement Of
         </p>
         <h1 className="mt-5 font-serif text-4xl font-medium leading-tight tracking-wide text-white drop-shadow-lg sm:text-6xl">
           {data.groom.nickname}
-          <span className="mx-3 font-light italic text-amber-200">&amp;</span>
+          <span className="mx-3 font-light italic text-yellow-200">&amp;</span>
           {data.bride.nickname}
         </h1>
-        <div className="mt-6 h-px w-20 bg-gradient-to-r from-transparent via-amber-200/80 to-transparent" />
+        <div className="mt-6 h-px w-20 bg-gradient-to-r from-transparent via-yellow-200/80 to-transparent" />
         <p className="mt-5 text-xs uppercase tracking-[0.28em] text-stone-200/90 sm:text-sm">
           Undangan Lamaran
         </p>
@@ -71,15 +71,15 @@ export const CoverEnvelope: React.FC = () => {
         </div>
 
         <div className="mt-6 flex items-center gap-2 text-xs tracking-wide text-stone-200">
-          <Calendar className="h-3.5 w-3.5 text-amber-200" strokeWidth={1.5} />
+          <Calendar className="h-3.5 w-3.5 text-yellow-200" strokeWidth={1.5} />
           <span>{data.events.akad.date}</span>
         </div>
 
         <button
           onClick={handleOpen}
-          className="group mt-9 inline-flex items-center justify-center gap-2.5 border border-amber-100/70 bg-amber-100 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-stone-900 shadow-xl shadow-black/20 transition duration-300 hover:border-white hover:bg-white active:scale-[0.98]"
+          className="group relative mt-9 inline-flex items-center justify-center gap-3 overflow-hidden rounded-full border border-yellow-300/55 bg-stone-950/65 px-9 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white shadow-[0_12px_35px_rgba(0,0,0,0.35)] backdrop-blur-xl transition-all duration-300 before:pointer-events-none before:absolute before:inset-[3px] before:rounded-full before:border before:border-white/10 hover:-translate-y-0.5 hover:border-yellow-200/90 hover:bg-stone-900/85 hover:shadow-[0_16px_42px_rgba(0,0,0,0.45)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-200 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
         >
-          <MailOpen className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" strokeWidth={1.7} />
+          <MailOpen className="h-4 w-4 text-yellow-200 transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={1.7} />
           <span>Buka Undangan</span>
         </button>
 

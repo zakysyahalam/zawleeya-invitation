@@ -32,7 +32,7 @@ export const GallerySection: React.FC = () => {
     <section className="py-20 px-4 sm:px-6 max-w-6xl mx-auto space-y-12">
       {/* Title */}
       <motion.div initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.25 }} transition={{ duration: 1.125, ease: [0.22, 1, 0.36, 1] }} className="text-center max-w-xl mx-auto space-y-3">
-        <p className="text-xs uppercase tracking-[0.25em] text-amber-800 font-semibold">
+        <p className="text-xs uppercase tracking-[0.25em] text-yellow-800 font-semibold">
           Galeri Kenangan
         </p>
         <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight">
@@ -74,7 +74,7 @@ export const GallerySection: React.FC = () => {
                   <p className="text-xs font-serif italic truncate pr-2">
                     {photo.caption || 'Momen Indah'}
                   </p>
-                  <Maximize2 className="w-4 h-4 text-amber-300 shrink-0" />
+                  <Maximize2 className="w-4 h-4 text-yellow-300 shrink-0" />
                 </div>
               </div>
             </motion.div>

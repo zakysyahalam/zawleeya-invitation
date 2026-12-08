@@ -98,11 +98,11 @@ export const HeroSection: React.FC = () => {
       {/* Content */}
       <div className="relative z-10 max-w-3xl mx-auto space-y-8 animate-in fade-in duration-700">
         <div className="space-y-2">
-          <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-amber-300/90 font-light">
+          <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-yellow-300/90 font-light">
             The Engagement Of
           </p>
-          <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-amber-50 drop-shadow-md">
-            {data.groom.nickname} <span className="text-amber-400 font-script font-normal text-5xl sm:text-7xl">&amp;</span> {data.bride.nickname}
+          <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-yellow-50 drop-shadow-md">
+            {data.groom.nickname} <span className="text-yellow-400 font-script font-normal text-5xl sm:text-7xl">&amp;</span> {data.bride.nickname}
           </h1>
           <p className="text-sm sm:text-base text-stone-200 font-serif italic pt-1">
             {formattedWeddingDate}
@@ -111,36 +111,36 @@ export const HeroSection: React.FC = () => {
 
         {/* Countdown Timer */}
         <div className="pt-2">
-          <p className="text-xs uppercase tracking-widest text-amber-300/80 mb-3">
+          <p className="text-xs uppercase tracking-widest text-yellow-300/80 mb-3">
             {timeLeft.isPassed ? 'Hari Bahagia Telah Tiba' : 'Menghitung Hari Menuju Hari Bahagia'}
           </p>
           <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
-            <div className="p-3 sm:p-4 rounded-xl bg-stone-950/60 border border-amber-500/20 backdrop-blur-sm shadow-md">
-              <span className="block text-2xl sm:text-3xl font-serif font-bold text-amber-200 tabular-nums">
+            <div className="p-3 sm:p-4 rounded-xl bg-stone-950/60 border border-yellow-500/20 backdrop-blur-sm shadow-md">
+              <span className="block text-2xl sm:text-3xl font-serif font-bold text-yellow-200 tabular-nums">
                 {String(timeLeft.days).padStart(2, '0')}
               </span>
               <span className="text-[10px] sm:text-xs text-stone-400 uppercase tracking-wider">
                 Hari
               </span>
             </div>
-            <div className="p-3 sm:p-4 rounded-xl bg-stone-950/60 border border-amber-500/20 backdrop-blur-sm shadow-md">
-              <span className="block text-2xl sm:text-3xl font-serif font-bold text-amber-200 tabular-nums">
+            <div className="p-3 sm:p-4 rounded-xl bg-stone-950/60 border border-yellow-500/20 backdrop-blur-sm shadow-md">
+              <span className="block text-2xl sm:text-3xl font-serif font-bold text-yellow-200 tabular-nums">
                 {String(timeLeft.hours).padStart(2, '0')}
               </span>
               <span className="text-[10px] sm:text-xs text-stone-400 uppercase tracking-wider">
                 Jam
               </span>
             </div>
-            <div className="p-3 sm:p-4 rounded-xl bg-stone-950/60 border border-amber-500/20 backdrop-blur-sm shadow-md">
-              <span className="block text-2xl sm:text-3xl font-serif font-bold text-amber-200 tabular-nums">
+            <div className="p-3 sm:p-4 rounded-xl bg-stone-950/60 border border-yellow-500/20 backdrop-blur-sm shadow-md">
+              <span className="block text-2xl sm:text-3xl font-serif font-bold text-yellow-200 tabular-nums">
                 {String(timeLeft.minutes).padStart(2, '0')}
               </span>
               <span className="text-[10px] sm:text-xs text-stone-400 uppercase tracking-wider">
                 Menit
               </span>
             </div>
-            <div className="p-3 sm:p-4 rounded-xl bg-stone-950/60 border border-amber-500/20 backdrop-blur-sm shadow-md">
-              <span className="block text-2xl sm:text-3xl font-serif font-bold text-amber-200 tabular-nums">
+            <div className="p-3 sm:p-4 rounded-xl bg-stone-950/60 border border-yellow-500/20 backdrop-blur-sm shadow-md">
+              <span className="block text-2xl sm:text-3xl font-serif font-bold text-yellow-200 tabular-nums">
                 {String(timeLeft.seconds).padStart(2, '0')}
               </span>
               <span className="text-[10px] sm:text-xs text-stone-400 uppercase tracking-wider">
@@ -156,9 +156,9 @@ export const HeroSection: React.FC = () => {
             href={createGoogleCalendarUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600/90 hover:bg-amber-600 text-white text-xs sm:text-sm font-medium border border-amber-400/40 shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-yellow-600/90 hover:bg-yellow-600 text-white text-xs sm:text-sm font-medium border border-yellow-400/40 shadow-sm transition-all"
           >
-            <Calendar className="w-4 h-4 text-amber-200" />
+            <Calendar className="w-4 h-4 text-yellow-200" />
             <span>Simpan ke Google Calendar</span>
           </a>
           <button
