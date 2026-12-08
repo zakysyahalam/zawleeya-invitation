@@ -184,3 +184,46 @@ body:has(.moments-gallery-scroll) {
   background-color: rgba(25, 22, 20, 0.16) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
+
+
+/* When VBG is enabled, convert light/white button surfaces to dark translucent
+   glass so their labels remain legible without hiding the moving background. */
+.invitation-vbg-active main :is(button, a)[class*="bg-white"],
+.invitation-vbg-active main :is(button, a)[class*="bg-gray-50"],
+.invitation-vbg-active main :is(button, a)[class*="bg-gray-100"],
+.invitation-vbg-active main :is(button, a)[class*="bg-slate-50"],
+.invitation-vbg-active main :is(button, a)[class*="bg-slate-100"],
+.invitation-vbg-active main :is(button, a)[class*="bg-zinc-50"],
+.invitation-vbg-active main :is(button, a)[class*="bg-zinc-100"],
+.invitation-vbg-active main :is(button, a)[class*="bg-neutral-50"],
+.invitation-vbg-active main :is(button, a)[class*="bg-neutral-100"],
+.invitation-vbg-active main :is(button, a)[class*="bg-stone-50"],
+.invitation-vbg-active main :is(button, a)[class*="bg-stone-100"],
+.invitation-vbg-active main :is(button, a)[class*="bg-[#fff"],
+.invitation-vbg-active main :is(button, a)[class*="bg-[white"] {
+  background: rgba(20, 20, 20, 0.68) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.invitation-vbg-active main :is(button, a)[class*="bg-white"] :is(span, strong, small),
+.invitation-vbg-active main :is(button, a)[class*="bg-gray-50"] :is(span, strong, small),
+.invitation-vbg-active main :is(button, a)[class*="bg-gray-100"] :is(span, strong, small),
+.invitation-vbg-active main :is(button, a)[class*="bg-slate-50"] :is(span, strong, small),
+.invitation-vbg-active main :is(button, a)[class*="bg-slate-100"] :is(span, strong, small),
+.invitation-vbg-active main :is(button, a)[class*="bg-stone-50"] :is(span, strong, small),
+.invitation-vbg-active main :is(button, a)[class*="bg-stone-100"] :is(span, strong, small) {
+  color: #fff !important;
+}
+
+.invitation-vbg-active main :is(button, a)[class*="bg-white"]:hover,
+.invitation-vbg-active main :is(button, a)[class*="bg-gray-50"]:hover,
+.invitation-vbg-active main :is(button, a)[class*="bg-gray-100"]:hover,
+.invitation-vbg-active main :is(button, a)[class*="bg-slate-50"]:hover,
+.invitation-vbg-active main :is(button, a)[class*="bg-stone-50"]:hover,
+.invitation-vbg-active main :is(button, a)[class*="bg-stone-100"]:hover {
+  background: rgba(8, 8, 8, 0.82) !important;
+}
